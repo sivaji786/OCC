@@ -1,0 +1,26 @@
+# Task List - Phase 2: Financial Command & Control
+
+- [ ] Database Setup
+    - [ ] Create `chart_of_accounts` and `journals` tables
+    - [ ] Create `budgets` and `forecasts` tables
+    - [ ] Create `bank_accounts` and `cash_flow` tables
+    - [ ] Create `contracts` and `invoices` tables
+    - [ ] Create `cost_centers` and `expenses` tables
+
+- [ ] Backend Implementation
+    - [ ] Implement `FMS` Service (GL Posting)
+    - [ ] Create `Budgeting` Controller
+    - [ ] Implement `Revenue` Controller (Invoicing)
+    - [ ] Implement `Cost` Controller (Expenses)
+
+- [ ] Frontend Implementation
+    - [ ] Create `FMSDashboard`
+    - [ ] Build `COAManager` (Tree View)
+    - [ ] Create `JournalEntry` Form
+    - [ ] Implement `BudgetPlanner` Interface
+    - [ ] Build `ContractLifecycle` View
+
+- [ ] Integration & Testing
+    - [ ] Link Projects to Cost Centers
+    - [ ] Verify GL balancing
+    - [ ] Test Invoice generation

@@ -1,0 +1,230 @@
+**AI CODE GENERATION PROMPT (PHASE 7 – GOVERNANCE, RISK & COMPLIANCE (GRC))**
+
+You are an expert full-stack engineer extending the **"Strategic Command System"** with:
+
+- **Existing modules**: Strategic Projects, Financial OCC, Capital & Investment, Partnership, Execution & Operations, Human Capital (Phases 1-6)
+- **Tech stack**: Vite + React (latest) + Tailwind CSS | PHP CodeIgniter 4 REST APIs | JWT/RBAC
+
+**PHASE 7**: Add **Governance, Risk & Compliance (GRC)** modules providing enterprise-wide control framework.
+
+***
+
+## 1. Navigation & Architecture
+
+Add new main menu: **Governance, Risk & Compliance**
+```
+├── GRC Dashboard
+├── Governance
+├── Risk Management
+├── Compliance
+└── Audit & Incidents
+```
+
+**Integration**: Link to all previous modules (Projects→Risks, Employees→Compliance Training, Financial→Audit Trails)
+
+***
+
+## 2. Governance Module
+
+### 2.1 Data Model
+```sql
+PoliciesProcedures
+├── id, policy_code, title, category (Culture, Communication, Playbook, Rules)
+├── content (Markdown), version, effective_date, expiry_date
+├── owner_department_id, approval_status, review_frequency_months
+
+Committees
+├── id, name, type (Executive, Audit, Risk, ProjectSteering), charter_url
+├── chair_employee_id, members (JSON), meeting_frequency
+├── next_meeting_date, status (Active, Inactive)
+
+ApprovalWorkflows
+├── id, workflow_name, trigger_type (Document, Expense, CapitalRequest, ChangeRequest)
+├── steps (JSON: {step_name, required_roles, min_approvers, conditions})
+├── delegation_rules (JSON)
+
+ApprovalInstances
+├── id, workflow_id, entity_id, entity_type, current_step, status
+├── approvers (JSON), comments, approved_at
+```
+
+### 2.2 Features & APIs
+```
+POST /api/policies               # Create/update policy with versioning
+GET  /api/committees/{id}/agenda # Meeting management
+POST /api/workflows/{id}/execute # Dynamic approval instance
+GET  /api/approvals/pending?user_id=123
+```
+
+**Frontend**: Policy library, committee calendars, approval center dashboard
+
+***
+
+## 3. Risk Management
+
+### 3.1 Data Model
+```sql
+RiskRegister
+├── id, risk_code, title, category (Strategic, Operational, Financial, Compliance)
+├── description, cause, impact_description
+├── likelihood_score (1-5), impact_score (1-5), risk_score (computed)
+├── owner_employee_id, status (Open, Mitigated, Closed, Accepted)
+├── project_id?, department_id?, linked_entity_id, entity_type
+├── residual_risk_score, target_risk_score
+
+RiskMitigations
+├── id, risk_id, mitigation_name, owner_employee_id, implementation_status
+├── target_completion_date, actual_completion_date, testing_status
+├── kpi_metrics (JSON), alert_thresholds (JSON)
+
+KeyRiskIndicators
+├── id, risk_id, kpi_name, target_value, warning_threshold, critical_threshold
+├── current_value, trend_direction, last_updated
+
+BusinessContinuityPlans
+├── id, scenario_name, affected_entity_id, entity_type (Project, Department, System)
+├── primary_strategy, backup_strategy, recovery_time_objective, recovery_point_objective
+├── test_status, last_test_date, next_test_date
+```
+
+### 3.2 Features & APIs
+```
+POST /api/risks/{id}/assess      # Update likelihood/impact → auto-compute score
+POST /api/mitigations/{id}/test  # Log testing results (stress test, what-if)
+GET  /api/risks/heatmap?project_id=123
+POST /api/kri/{id}/update        # Automated KRI monitoring
+GET  /api/bcp/{id}/test-schedule
+```
+
+**Advanced Features**:
+```
+Risk Appetite Framework:
+- Risk tolerance matrix per department/project
+- Heatmap visualization (RAG + score bubbles)
+- Automated risk register roll-up from Projects (Phase 1), Operations (Phase 5)
+```
+
+**Frontend**: Risk heatmap, mitigation tracker, KRI dashboard, BCP simulator
+
+***
+
+## 4. Compliance Management
+
+### 4.1 Data Model
+```sql
+RegulatoryRequirements
+├── id, regulation_code, title, geography, industry, authority
+├── requirement_text, compliance_status (Compliant, Partial, NonCompliant)
+├── evidence_required, last_evidence_date, next_review_date
+
+ComplianceCalendar
+├── id, requirement_id, event_type (Training, Audit, Filing, Renewal)
+├── due_date, assigned_to_employee_id, status, completed_date
+
+Audits
+├── id, audit_type (Internal, External, Regulatory), scope (Project, Department, Enterprise)
+├── auditor_employee_id, audit_date_range, findings_count, status
+├── audit_report_url, corrective_actions_due_date
+
+ComplianceTraining
+├── id, employee_id, requirement_id, training_date, expiry_date
+├── status (Completed, Overdue), score
+
+Incidents
+├── id, incident_code, category (Compliance, Safety, DataBreach), severity
+├── reported_by_employee_id, reported_date, description
+├── investigation_status, root_cause, corrective_action
+```
+
+### 4.2 Features & APIs
+```
+GET  /api/compliance/calendar?period=2026-Q1
+POST /api/audits/{id}/finding    # Log audit findings
+POST /api/incidents/{id}/investigate
+GET  /api/compliance/gaps?geography=India
+```
+
+**Frontend**: Compliance calendar, audit management, incident dashboard, training tracker
+
+***
+
+## 5. Key Integrations with Previous Phases
+
+```
+Phase 1 Projects → Phase 7 Risk Register → Mitigation Plans → Tasks (Phase 5)
+Phase 6 Employees → Phase 7 Compliance Training → Certification Tracking
+Phase 2 Financial → Phase 7 Audit Trails → GL Reconciliation
+Phase 3 Capital → Phase 7 Investment Risk Assessment
+Phase 4 Partners → Phase 7 Vendor Compliance Tracking
+Phase 5 Operations → Phase 7 Operational Risk Register + KRIs
+```
+
+**Cross-module Risk Roll-up**:
+```
+Enterprise Risk View:
+├── Strategic Risks (Phase 1 Projects)
+├── Financial Risks (Phase 2 GL + Cash)
+├── Operational Risks (Phase 5 SOPs + Capacity)
+├── Compliance Risks (Phase 7 Regulations)
+└── Human Capital Risks (Phase 6 Retention + Skills)
+```
+
+***
+
+## 6. GRC Dashboard & Analytics
+
+### 6.1 Core Metrics
+```
+Risk Dashboard:
+├── Risk Heatmap (Likelihood vs Impact)
+├── Top 10 Risks by Score
+├── KRI Alerts (Red/Yellow/Green)
+├── Mitigation Completion %
+
+Compliance Dashboard:
+├── Overdue Items (Calendar + Training)
+├── Audit Findings Open
+├── Incident Trends
+├── Geographic Compliance Gaps
+
+Governance Dashboard:
+├── Pending Approvals (by user/role)
+├── Policy Review Overdue
+├── Committee Meeting Status
+```
+
+***
+
+## 7. Deliverables
+
+**Backend (CodeIgniter 4)**:
+```
+1. Migrations + Models: RiskRegister, KRIs, ComplianceCalendar, AuditFindings
+2. Complex computations: Risk scoring, heatmaps, KRI threshold alerts
+3. Workflow engine: Dynamic approval routing, delegation
+4. Integration APIs: Auto-populate risks from Projects/Operations/Financials
+5. Audit trail: Immutable logging for all GRC actions
+```
+
+**Frontend (React + Tailwind)**:
+```
+1. GRC Command Center: Risk heatmap, compliance calendar, approval center
+2. Risk Management: Register, mitigation tracker, KRI monitors, scenario simulator
+3. Compliance: Regulatory library, audit workflow, incident reporting
+4. Governance: Policy library, committee management, approval workflows
+5. Analytics: Risk appetite framework, compliance gap analysis
+```
+
+**Sample End-to-End Flows**:
+```
+1. New Regulation → Compliance Requirement → Training Assignment (Phase 6) → Audit → Resolution
+2. Project Risk (Phase 1) → Risk Register → Mitigation Tasks (Phase 5) → KRI Monitoring → Closure
+3. Capital Request (Phase 3) → Approval Workflow → Risk Assessment → Deployment
+4. Operational Incident → Risk Register → Root Cause → Continuous Improvement (Phase 5)
+```
+
+**Code Standards**: Match Phases 1-6 patterns. GRC requires highest security (immutable audit logs, RBAC enforcement, data retention policies).
+
+***
+
+Phase 7 provides enterprise governance overlay ensuring strategic execution stays within risk appetite and compliance boundaries while maintaining operational agility.

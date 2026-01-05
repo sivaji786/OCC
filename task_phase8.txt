@@ -1,0 +1,23 @@
+# Task List - Phase 8: Reporting & Analytics Engine
+
+- [ ] Database Setup
+    - [ ] Create `report_definitions` and `schedules` tables
+    - [ ] Create `fact_` tables or Views for Projects, Finance, HCM
+    - [ ] Create `dimensions` tables (Time, Department, etc.)
+
+- [ ] Backend Implementation
+    - [ ] Implement `ReportingService` (Query Engine)
+    - [ ] Create `ExecutiveReporting` Controller
+    - [ ] Implement `Analytics` APIs (Trends, KPIs)
+    - [ ] Implement `SchedulingService` (Cron jobs)
+
+- [ ] Frontend Implementation
+    - [ ] Create `AnalyticsWorkspace` Layout
+    - [ ] Build `ReportBuilder` Interface
+    - [ ] Implement `BoardPack` View
+    - [ ] Integreate Charting Library (e.g., Recharts/Chart.js)
+
+- [ ] Integration & Testing
+    - [ ] Validate Data Accuracy across modules
+    - [ ] Test Report Export (PDF, Excel)
+    - [ ] Verify Permissions for restricted data

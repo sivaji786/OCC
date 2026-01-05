@@ -1,0 +1,25 @@
+# Task List - Phase 7: Governance, Risk & Compliance
+
+- [ ] Database Setup
+    - [ ] Create `risk_register` and `risk_mitigations` tables
+    - [ ] Create `policies` and `committees` tables
+    - [ ] Create `compliance_requirements` and `calendar` tables
+    - [ ] Create `audits` and `incidents` tables
+
+- [ ] Backend Implementation
+    - [ ] Implement `RiskModel` and `RiskService` (Scoring)
+    - [ ] Create `RiskManagement` Controller
+    - [ ] Implement `Governance` APIs (Policies)
+    - [ ] Implement `Compliance` APIs (Audits, Incidents)
+
+- [ ] Frontend Implementation
+    - [ ] Create `GRCDashboard`
+    - [ ] Build `RiskHeatmap` Component
+    - [ ] Implement `PolicyLibrary` Page
+    - [ ] Build `ComplianceCalendar` View
+    - [ ] Create `IncidentReport` Form
+
+- [ ] Integration & Testing
+    - [ ] Link Risks to Projects/Operations
+    - [ ] Verify Risk Heatmap rendering
+    - [ ] Test Audit finding log

@@ -1,0 +1,661 @@
+You are an expert full‑stack engineer.
+Build a modular web application called “Strategic Command System” with the following requirements and tech stack.
+
+1. Tech Stack
+Frontend
+
+Vite + React (latest stable)
+
+TypeScript (preferred if supported)
+
+Tailwind CSS for styling
+
+React Router for routing
+
+State management: React Query or Redux Toolkit (whichever integrates best with REST APIs)
+
+Backend
+
+PHP CodeIgniter 4 (latest stable)
+
+RESTful API architecture
+
+Use Controllers, Models, Entities, Migrations, Seeders, Filters (for auth) following CodeIgniter 4 best practices.
+​
+
+Data format: JSON
+
+General
+
+Clean, layered architecture to keep business logic separate from controllers and views.
+​
+
+Write code that is production‑grade, modular, and easy to extend.
+
+2. High-Level Modules
+Build these main modules:
+
+Projects Management Module
+
+Current Projects (Under Execution)
+
+Pipeline Projects
+
+Investment Initiatives Management Module
+
+Investment Initiatives
+
+Include a global Authentication & Authorization layer and common Dashboard.
+
+3. Core Functional Requirements
+3.1 Authentication & Authorization
+Implement user registration, login, logout, password reset.
+
+Use JWT or secure token-based sessions.
+
+Role-based access control:
+
+Roles: Admin, PMO, Project Manager, Investment Manager, Analyst, Viewer.
+
+Protect all business APIs; only public endpoints are auth endpoints.
+
+3.2 Common Entities & Master Data
+Backend models + migrations + CRUD APIs for:
+
+Users, Roles, Permissions
+
+Business Units / Departments
+
+Resource Pool: people, roles, skills
+
+Master data:
+
+Project types, sectors, risk categories
+
+Feasibility criteria and scoring models
+
+Currencies
+
+KPI definitions
+
+Frontend:
+
+Simple admin screens for managing master data (list, create, edit, delete) with pagination and search.
+
+4. Projects Management Module
+4.1 Current Projects (Under Execution)
+4.1.1 Data Model (Entities)
+Create database tables, models, and APIs for:
+
+Projects
+
+id, code, name, description
+
+sponsor, business_unit_id
+
+project_type_id, sector_id, priority
+
+start_date, end_date
+
+baseline_budget, current_budget
+
+status (Not Started, In Progress, On Hold, Completed, Cancelled)
+
+overall_percent_complete
+
+created_at, updated_at
+
+Phases / Milestones
+
+id, project_id
+
+name, description
+
+planned_start_date, planned_end_date
+
+actual_start_date, actual_end_date
+
+percent_complete
+
+sequence/order
+
+status
+
+Tasks
+
+id, project_id, milestone_id (nullable)
+
+name, description
+
+assigned_to_resource_id
+
+planned_hours, actual_hours
+
+start_date, end_date
+
+status (To Do, In Progress, Done, Blocked)
+
+dependency_task_id (nullable)
+
+Risks
+
+id, project_id
+
+title, description
+
+category_id
+
+probability (1–5)
+
+impact (1–5)
+
+risk_score (computed, probability * impact)
+
+owner_id
+
+mitigation_plan
+
+status (Open, Mitigated, Closed)
+
+Issues
+
+id, project_id, related_task_id (nullable)
+
+title, description
+
+severity (Low, Medium, High, Critical)
+
+root_cause
+
+action_plan
+
+owner_id
+
+due_date
+
+status (Open, In Progress, Resolved, Closed)
+
+Resource Assignments
+
+id, project_id, resource_id
+
+role
+
+planned_hours, approved_hours, actual_hours
+
+cost_rate
+
+allocation_percent
+
+Project Dependencies
+
+id
+
+project_id
+
+depends_on_project_id
+
+description
+
+Licensed Suppliers / Service Providers
+
+Suppliers:
+
+id, name, type, contact_info, status
+
+Supplier Licenses:
+
+id, supplier_id
+
+license_type
+
+license_number
+
+issue_date, expiry_date
+
+Supplier Contracts:
+
+id, supplier_id, project_id
+
+contract_value, start_date, end_date
+
+sla_description, penalty_terms
+
+Supplier Evaluations:
+
+id, supplier_id, project_id
+
+evaluation_date
+
+technical_rating, delivery_rating, communication_rating, overall_score
+
+comments
+
+Supplier Financials:
+
+id, supplier_id, project_id
+
+invoice_number, invoice_date
+
+amount, status (Pending, Paid, Overdue)
+
+payment_date (nullable)
+
+4.1.2 Backend APIs
+Create REST APIs for:
+
+Projects: list/filter, detail, create, update, delete
+
+Milestones / phases: CRUD per project
+
+Tasks: CRUD, status update, dependency management
+
+Risks: CRUD, update status, compute risk_score
+
+Issues: CRUD, status transitions
+
+Resource assignments: CRUD, utilization calculations
+
+Project dependencies: CRUD
+
+Suppliers & related entities: CRUD + listing by project
+
+Add service logic to:
+
+Compute overall_percent_complete based on milestone/task completion.
+
+Compute project-level KPIs: schedule variance, cost variance, risk exposure.
+
+4.1.3 Frontend Screens
+Create React pages/components:
+
+Project List
+
+Filter by status, BU, date range, sponsor.
+
+Show key KPIs (health RAG, percent complete, budget vs actual).
+
+Project Detail (tabbed interface):
+
+Overview (summary, KPIs, timeline snippet)
+
+Timeline (Gantt-like view using a suitable React library if possible)
+
+Milestones / Tasks
+
+Risks & Issues
+
+Resources
+
+Suppliers & Contracts
+
+Risk and Issue Registers:
+
+Dedicated table views with filters, inline status updates.
+
+Resource Utilization:
+
+View by resource, project, and period.
+
+Use Tailwind for layout and basic cards, tables, and modal forms.
+
+4.2 Pipeline Projects
+4.2.1 Data Model
+Create entities:
+
+Opportunities (Pipeline Projects)
+
+id, name, client_name, segment, origin_source
+
+estimated_value, currency
+
+expected_start_date
+
+owner_id
+
+current_stage (Prospect, Qualified, Approved; make stages configurable)
+
+base_win_probability
+
+computed_win_probability
+
+created_at, updated_at
+
+Feasibility Studies
+
+id, opportunity_id
+
+scope_summary
+
+technical_analysis (text/json)
+
+financial_analysis (text/json)
+
+operational_analysis (text/json)
+
+risks_summary
+
+recommendation
+
+status (Draft, Under Review, Approved, Rejected)
+
+version_number
+
+Feasibility Workflow Steps
+
+id, feasibility_id
+
+step_name (Scope, Data & Insights, Risks, Weighted Matrix, Recommendation)
+
+status (Not Started, In Progress, Completed)
+
+assigned_to
+
+due_date
+
+completed_at
+
+Scoring Models / Criteria
+
+ScoringModel:
+
+id, name, description, active_flag
+
+ScoringCriteria:
+
+id, scoring_model_id
+
+name (economic, financial, branding, time_to_respond, time_to_deliver, risk, etc.)
+
+weight (0–1)
+
+max_score
+
+Opportunity Scores
+
+id, opportunity_id, scoring_model_id
+
+total_score
+
+classification (High, Medium, Low)
+
+Opportunity Criteria Scores
+
+id, opportunity_score_id, criteria_id
+
+score_value
+
+Stage History
+
+id, opportunity_id
+
+stage_name
+
+entered_at, exited_at (nullable)
+
+changed_by, comment
+
+4.2.2 Backend APIs
+CRUD for opportunities, feasibility studies, scoring models, criteria.
+
+Endpoints to:
+
+Evaluate an opportunity according to a scoring model.
+
+Compute total_score and classification.
+
+Update stage with validation rules (e.g., minimum score required).
+
+Compute pipeline metrics:
+
+Total pipeline value
+
+Weighted pipeline (value * win probability)
+
+Breakdown by stage/segment/owner
+
+Conversion rates per stage
+
+4.2.3 Frontend Screens
+Pipeline Board View:
+
+Kanban-style view grouped by stage (Prospect → Qualified → Approved).
+
+Each card shows key info: name, client, value, win probability.
+
+Drag-and-drop stage change if possible, otherwise dropdown change.
+
+Opportunity Detail:
+
+Overview
+
+Feasibility tabs (Technical, Financial, Operational, Risks, Recommendation)
+
+Scores & Scoring Model
+
+Stage history
+
+Feasibility Workflow:
+
+Step-based UI with progress indicators.
+
+Pipeline Analytics:
+
+Charts for pipeline value per stage.
+
+Weighted pipeline, win probability, and trends.
+
+5. Investment Initiatives Management
+5.1 Data Model
+Create entities:
+
+InvestmentInitiatives
+
+id, name, description
+
+asset_name_or_project
+
+sponsor_id
+
+type (equity, debt, JV, strategic)
+
+sector_id, geography
+
+currency
+
+status (Screening, Under DD, Approved, Invested, Exited, Dropped)
+
+created_at, updated_at
+
+InvestmentDocuments
+
+id, investment_id
+
+category (term_sheet, IM, legal_doc, board_approval, contract, other)
+
+title
+
+file_path or file_url
+
+version_number
+
+uploaded_by, uploaded_at
+
+is_final_approved (bool)
+
+approved_by, approved_at (nullable)
+
+DueDiligenceItems
+
+id, investment_id
+
+type (legal, financial, technical, commercial, operational)
+
+title, description
+
+assigned_to
+
+due_date
+
+status (Not Started, In Progress, Done, Blocked)
+
+findings
+
+recommendation
+
+FinancialKPIRecords
+
+id, investment_id
+
+period_start_date, period_end_date
+
+revenue
+
+cost
+
+ebitda
+
+net_profit
+
+cash_flow
+
+FinancialScenarios
+
+id, investment_id
+
+name (base, optimistic, pessimistic, custom)
+
+assumptions (json)
+
+projected_ebitda
+
+projected_net_profit
+
+projected_cash_flows (json)
+
+ExitStrategies
+
+id, investment_id
+
+exit_type (trade_sale, ipo, buyback, secondary, other)
+
+planned_exit_date
+
+target_irr
+
+valuation_assumptions (text/json)
+
+status (Planned, Under Preparation, Marketing, Executed, Dropped)
+
+5.2 Backend APIs
+Create REST endpoints for:
+
+Investment initiatives CRUD
+
+Investment documents CRUD and version control
+
+Due diligence items CRUD and status tracking
+
+Financial KPI records CRUD
+
+Financial scenario CRUD and retrieval
+
+Exit strategies CRUD
+
+Add service functions to:
+
+Aggregate ROI metrics at investment and portfolio level, including charts for EBITDA, net_profit, cash_flow trends.
+
+Link due diligence findings to investment risk flags.
+
+5.3 Frontend Screens
+Investment List:
+
+Filters by status, type, sector, geography.
+
+Show key KPIs: invested amount (if tracked), ROI indicators summary.
+
+Investment Detail (tabbed):
+
+Overview
+
+Documentation
+
+Due Diligence
+
+Financials (period KPIs, scenarios)
+
+Exit Strategy
+
+Due Diligence Dashboard:
+
+Progress for each stream (legal, financial, technical, etc.).
+
+Financial Dashboard:
+
+Charts for EBITDA, NP, and cash flow per period.
+
+Comparison between actual and scenario projections.
+
+6. Dashboards & Global UX
+Create a main dashboard with user role–aware widgets:
+
+High-level portfolio KPIs for:
+
+Current projects (count by status, overall health).
+
+Pipeline opportunities (value by stage, weighted value).
+
+Investment initiatives (by status, key ROI figures).
+
+Show notifications for:
+
+Overdue tasks, issues, risks, due diligence items.
+
+Upcoming license expiries and contract renewals.
+
+Key exit strategy milestones.
+
+Use a clean Tailwind-based layout with:
+
+Left sidebar navigation (Dashboard, Projects, Pipeline, Investments, Master Data, Admin).
+
+Top bar with user menu, search, notifications.
+
+7. Code Quality & Conventions
+Use consistent naming (camelCase in JS/TS, snake_case in DB).
+
+Add validation and error handling in APIs (return proper HTTP status codes).
+
+On the frontend:
+
+Use reusable components (Table, Form, Modal, Badge, Tag, StatusChip).
+
+Keep API calls abstracted in a service layer.
+
+Where possible, separate presentational and container components.
+
+Task
+
+Generate:
+
+Database migrations and models for all described entities in CodeIgniter 4.
+
+RESTful controllers and routes for all main entities and operations.
+
+A Vite + React + Tailwind frontend scaffold with routing and representative pages/components for each major screen (list + detail views), including example forms and tables.
+
+Example implementation for:
+
+Project creation and detail view with milestones, tasks, risks, and issues.
+
+Pipeline Kanban board for opportunities.
+
+Investment initiative detail page with documentation and due diligence tabs.
+
+Write the code in a way that can be directly used or with minimal adjustments in a real project.
+
+use my localhost for creating database, migration and seeding below are my localhost db details
+db.host=localhost
+db.username=root
+db.password=root

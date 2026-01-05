@@ -1,0 +1,28 @@
+# Task List - Phase 5: Execution & Operations
+
+- [ ] Database Setup
+    - [ ] Create `wbs` table migration
+    - [ ] Create `tasks` table migration
+    - [ ] Create `timesheets` table migration
+    - [ ] Create `sops` table migration
+    - [ ] Create `purchase_orders` and `inventory` migrations
+
+- [ ] Backend Implementation
+    - [ ] Implement `WbsModel` and `TaskModel`
+    - [ ] Create `ProjectExecution` Controller (WBS, Tasks)
+    - [ ] Implement `Timesheet` APIs (Log, Approve)
+    - [ ] Implement `SOP` APIs (CRUD, Execute)
+    - [ ] Implement `Procurement` APIs (PO, Inventory)
+
+- [ ] Frontend Implementation
+    - [ ] Create `ProjectExecution` Layout & Dashboard
+    - [ ] Implement `GanttChart` Component
+    - [ ] Implement `TaskKanban` Component
+    - [ ] Create `TimesheetEntry` Page
+    - [ ] Build `OperationsCenter` (SOPs)
+    - [ ] Build `ProcurementDashboard`
+
+- [ ] Integration & Testing
+    - [ ] Verify Project -> WBS -> Task linkage
+    - [ ] Test Timesheet -> GL posting integration
+    - [ ] Validate PO -> Inventory updates

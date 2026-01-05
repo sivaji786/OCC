@@ -1,0 +1,47 @@
+# Implementation Plan - Phase 6: Human Capital & Capability
+
+## Goal Description
+Implement HCM modules to manage the employee lifecycle, from recruitment to performance and development. Focus on linking people to strategic execution (Projects/Tasks).
+
+## User Review Required
+- [ ] Define specific fields for Employee Profile (compliance/local requirements).
+- [ ] Confirm OKR structure and cascading logic.
+
+## Proposed Changes
+
+### Backend (CodeIgniter 4)
+#### [NEW] Database Migrations
+- `employees`: Core profile data.
+- `job_requisitions`: Recruitment tracking.
+- `okrs`: Performance management objectives.
+- `payroll_runs`: Basic payroll processing data.
+- `skills_inventory`: Employee skills and specific proficiency levels.
+
+#### [NEW] Models
+- `EmployeeModel`, `JobRequisitionModel`, `OkrModel`, `PayrollModel`, `SkillModel`.
+
+#### [NEW] Controllers & APIs
+- `HumanCapital`: Employee CRUD, Org Chart data.
+- `TalentAcquisition`: Recruitment funnel management.
+- `Performance`: OKR tracking and reviews.
+
+### Frontend (React)
+#### [NEW] Pages
+- `HCMDashboard`: Headcount and HR metrics.
+- `EmployeeDirectory`: Search key personnel and view profiles.
+- `RecruitmentBoard`: Kanban for job applicants.
+- `PerformanceReview`: OKR management and feedback.
+
+#### [NEW] Components
+- `OrgChart`: Interactive tree visualization of the organization.
+- `SkillHeatmap`: Matrix of team skills vs requirements.
+
+## Verification Plan
+### Automated Tests
+- Test Employee creation and Org Chart hierarchy retrieval.
+- Test OKR progress calculation based on Key Results.
+
+### Manual Verification
+- Onboard a new employee and assign to a Department.
+- Create a Job Requisition and move a candidate through stages.
+- Set OKRs for an employee and update progress.

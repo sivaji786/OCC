@@ -1,0 +1,270 @@
+**AI CODE GENERATION PROMPT (PHASE 6 – HUMAN CAPITAL & CAPABILITY)**
+
+You are an expert full-stack engineer extending the **"Strategic Command System"** with:
+
+- **Existing modules**: Strategic Projects, Financial OCC, Capital & Investment, Partnership, Execution & Operations (Phases 1-5)
+- **Tech stack**: Vite + React (latest) + Tailwind CSS | PHP CodeIgniter 4 REST APIs | JWT/RBAC
+
+**PHASE 6**: Add **Human Capital & Capability** modules that power organizational execution through comprehensive people management.
+
+***
+
+## 1. Navigation & Architecture
+
+Add new main menu: **Human Capital & Capability**
+```
+├── HCM Dashboard
+├── Core HR
+├── Talent Acquisition  
+├── Performance Management
+├── Compensation & Benefits
+├── Learning & Development
+└── Workforce Planning
+```
+
+**Integration strategy**: Link employees to Projects (Phase 1), Tasks/WBS (Phase 5), Cost Centers (Phase 2), Capacity Planning (Phase 5)
+
+***
+
+## 2. Human Capital Management (HCM)
+
+### 2.1 Core HR Functions
+
+#### 2.1.1 Data Model
+```sql
+Employees
+├── id, employee_code, first_name, last_name, preferred_name
+├── email, phone, date_of_joining, employment_status (Active, OnLeave, Terminated)
+├── department_id, manager_id, position_id, grade, location, cost_center_id
+├── emergency_contact, profile_photo_url
+
+EmployeeContracts
+├── id, employee_id, contract_type (Permanent, Contract, Intern), start_date, end_date
+├── salary, currency, probation_period, notice_period, compliance_status
+
+OnboardingWorkflows
+├── id, employee_id, step_name (Documents, ITSetup, Training, Orientation), status
+├── assigned_to, due_date, completed_at
+
+OrganizationStructure
+├── id, org_unit_code, name, type (Company, Division, Department, Team)
+├── parent_org_unit_id, head_employee_id, headcount_target, current_headcount
+```
+
+#### 2.1.2 Features & APIs
+```
+POST /api/employees              # Create employee profile
+GET  /api/org-chart?department=Engineering # Hierarchical org chart
+POST /api/onboarding/{employee_id}/step/{step} # Workflow progression
+GET  /api/employees/{id}/compliance-status
+```
+
+**Frontend**: Org chart visualization, employee directory, onboarding checklist
+
+### 2.2 Talent Acquisition
+
+#### 2.2.1 Data Model
+```sql
+JobRequisitions
+├── id, requisition_number, position_id, department_id, hiring_manager_id
+├── no_of_positions, budget, status (Open, Filled, Closed)
+
+Applicants
+├── id, requisition_id, candidate_name, email, phone, source (Referral, LinkedIn)
+├── resume_url, stage (New, Screened, Interview1, Interview2, Offer, Hired)
+├── salary_expectation, rating (1-5)
+
+Interviews
+├── id, applicant_id, interviewer_id, interview_type (Technical, HR, Panel)
+├── scheduled_date, status, feedback, recommendation
+
+Offers
+├── id, applicant_id, offer_amount, benefits_package, status (Draft, Sent, Accepted, Declined)
+```
+
+#### 2.2.2 Features & APIs
+```
+POST /api/requisitions           # New hiring request
+GET  /api/recruitment/pipeline?requisition_id=123
+POST /api/applicants/{id}/advance-stage
+POST /api/offers/{id}/send       # Generate offer letter PDF
+```
+
+**Frontend**: Recruitment funnel (Kanban), ATS dashboard, interview scheduler
+
+### 2.3 Performance Management
+
+#### 2.3.1 Data Model
+```sql
+OKRs
+├── id, employee_id, department_id?, cycle (Q1-2026), objective, key_result
+├── target_value, actual_value, progress_pct, status, linked_project_id
+
+PerformanceReviews
+├── id, employee_id, reviewer_id, review_cycle, rating (1-5), comments
+├── strengths, areas_improvement, promotion_recommendation
+
+Feedback360
+├── id, employee_id, review_cycle, reviewer_type (Peer, Manager, Subordinate)
+├── anonymous, rating, comments
+
+SuccessionPlans
+├── id, position_id, successor_employee_id, readiness_level, development_plan
+```
+
+#### 2.3.2 Features & APIs
+```
+POST /api/okrs/{employee_id}     # Set OKRs linked to strategy/projects
+GET  /api/performance/dashboard?cycle=Q1-2026
+POST /api/reviews/{id}/submit-360-feedback
+GET  /api/succession/gaps?department=Engineering
+```
+
+**Frontend**: OKR cascade view, performance review workflow, 360 feedback forms
+
+### 2.4 Compensation & Benefits
+
+#### 2.4.1 Data Model
+```sql
+SalaryStructures
+├── id, grade, position_family, min_salary, mid_salary, max_salary, currency
+
+PayComponents
+├── id, employee_id, component_type (Base, Bonus, Allowance, Commission)
+├── amount, frequency, period
+
+PayrollRuns
+├── id, payroll_period (2026-01), status (Draft, Processed, Paid)
+├── total_salary, total_bonus, deductions, net_pay
+
+EquityGrants
+├── id, employee_id, grant_date, shares, vesting_schedule, current_vested
+```
+
+#### 2.4.2 Features & APIs
+```
+POST /api/payroll/{period}/run   # Generate payroll
+GET  /api/compensation/structures
+POST /api/bonuses/calculate      # Performance-based bonus calc
+GET  /api/equity/{employee_id}/vesting-schedule
+```
+
+**Frontend**: Salary bands, payroll preview, benefits enrollment
+
+***
+
+## 3. Learning & Development
+
+### 3.1 Data Model
+```sql
+SkillsInventory
+├── id, employee_id, skill_name, proficiency_level (1-5), last_assessed
+├── certification_name, expiry_date, status
+
+TrainingPrograms
+├── id, program_name, category, duration_hours, delivery_mode (Online, Classroom)
+├── trainer_id, cost, capacity, scheduled_instances
+
+TrainingAssignments
+├── id, employee_id, training_program_id, status (Enrolled, Completed, Certified)
+├── completion_date, assessment_score
+
+LearningPaths
+├── id, employee_id, path_name, required_skills (JSON), progress_pct
+```
+
+### 3.2 Features & APIs
+```
+GET  /api/skills/gaps?role=ProjectManager
+POST /api/trainings/assign       # Bulk assignment by department/role
+GET  /api/lms/dashboard          # Employee learning dashboard
+POST /api/certifications/{id}/validate # Check expiry/compliance
+```
+
+**Frontend**: Skills matrix, training calendar, LMS course player, certification tracker
+
+***
+
+## 4. Workforce Planning & Analytics
+
+### 4.1 Data Model
+```sql
+HeadcountPlans
+├── id, planning_period (2026), department_id, position_id
+├── planned_headcount, current_headcount, attrition_target
+
+ResourceForecasts
+├── id, planning_period, skill_category, role, project_id?
+├── demand_hours, supply_hours, gap_hours
+
+TalentMobility
+├── id, employee_id, from_department, to_department, move_date, reason
+
+RetentionRisks
+├── id, employee_id, risk_score (1-5), factors (JSON), mitigation_plan
+```
+
+### 4.2 Features & APIs
+```
+POST /api/workforce/forecast     # Generate demand-supply forecast
+GET  /api/capacity/gaps?period=2026-Q1
+GET  /api/retention/risk-heatmap
+POST /api/mobility/plan          # Internal transfers
+```
+
+**Frontend**: Headcount planner, skills heatmap, attrition dashboard, capacity calendar
+
+***
+
+## 5. Key Integrations with Previous Phases
+
+```
+Phase 1 Projects ↔ Phase 6 Employees → Tasks (Phase 5) → Timesheets → Payroll (Phase 2)
+Phase 5 Resource Scheduling ↔ Phase 6 Skills/Capacity Planning
+Phase 2 Cost Centers ↔ Phase 6 Employee Cost Allocation
+Phase 4 Stakeholders ↔ Phase 6 Key Personnel Identification
+Phase 5 Performance KPIs ↔ Phase 6 OKR Tracking → Individual Performance
+```
+
+**Cross-module APIs**:
+```
+GET  /api/projects/{id}/team     # Project team + capacity utilization
+POST /api/tasks/{id}/assign-employee
+GET  /api/employees/{id}/project-contribution
+```
+
+***
+
+## 6. Deliverables
+
+**Backend (CodeIgniter 4)**:
+```
+1. Migrations + Models: Employees, OKRs, Payroll, Skills, Headcount Plans
+2. Complex APIs: Org chart generation, payroll processing, skills gap analysis
+3. Service layer: Bonus calculations, retention risk scoring, capacity forecasting
+4. Integration: Employee→Project/Task/CostCenter linking
+```
+
+**Frontend (React + Tailwind)**:
+```
+1. HCM Dashboard: Headcount, utilization, performance trends
+2. Org Chart: Interactive zoomable hierarchy
+3. ATS Funnel: Recruitment pipeline visualization
+4. OKR Cascade: Company→Dept→Individual drill-down
+5. Skills Matrix: Heatmap + gap analysis
+6. Payroll Preview: Employee payslip generator
+```
+
+**Sample End-to-End Flows**:
+```
+1. Headcount Plan → Job Requisition → ATS → Offer → Onboarding → OKR Assignment → Project Task Assignment
+2. Skills Gap → Training Assignment → Certification → Project Eligibility
+3. Performance Review → Bonus Calculation → Payroll Processing → GL Posting
+4. Capacity Alert → Internal Mobility → Project Reallocation
+```
+
+**Code Standards**: Match Phases 1-5 patterns, validation, Tailwind design system, deep integration with execution/financial modules.
+
+***
+
+Phase 6 completes the operational stack by connecting human capital directly to strategic execution, financial outcomes, and organizational capacity.

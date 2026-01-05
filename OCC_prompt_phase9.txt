@@ -1,0 +1,256 @@
+**AI CODE GENERATION PROMPT (PHASE 9 – ADMINISTRATIVE MODULES)**
+
+You are an expert full-stack engineer extending the **"Strategic Command System"** with:
+
+- **Existing modules**: Strategic Projects, Financial OCC, Capital & Investment, Partnership, Execution & Operations, Human Capital, GRC, Reporting & Analytics (Phases 1–8)
+- **Tech stack**: Vite + React (latest) + Tailwind CSS | PHP CodeIgniter 4 REST APIs | JWT/RBAC
+
+**PHASE 9**: Add **Administrative Modules** providing system-wide infrastructure for security, documents, and collaboration.
+
+***
+
+## 1. Navigation & Architecture
+
+Add new main menu: **Administration** (Admin role only)
+```
+├── System Administration
+├── Document Management
+├── Communication & Collaboration
+└── System Health
+```
+
+**Phase 9 completes the enterprise platform** with foundational administrative capabilities supporting all previous modules.
+
+***
+
+## 2. System Administration
+
+### 2.1 Data Model
+```sql
+Users
+├── id, username, email, first_name, last_name, status (Active, Inactive, Suspended)
+├── last_login, failed_login_attempts, must_change_password
+├── preferred_timezone, language, theme
+
+UserRoles
+├── id, role_name (Admin, Executive, Director, Manager, Viewer), description
+├── permissions (JSON: {module: {read, write, delete, approve}})
+
+UserRoleAssignments
+├── id, user_id, role_id, org_unit_id (scoped roles), valid_from, valid_to
+
+SystemConfig
+├── id, config_key, config_value, config_type (string, json, boolean), module
+├── description, updated_by, updated_at
+
+NotificationRules
+├── id, rule_name, trigger_event, recipient_type (User, Role, Department)
+├── channels (JSON: {email:true, inapp:true, sms:false}), priority, active
+```
+
+### 2.2 Features & APIs
+```
+# User & RBAC Management
+POST /api/admin/users              # Create user
+PUT  /api/admin/users/{id}/roles   # Assign roles
+GET  /api/admin/permissions/{user_id}  # Effective permissions
+
+# Authentication & Security
+POST /api/admin/users/{id}/unlock  # Account management
+POST /api/admin/security-logs      # Failed login audit
+GET  /api/admin/sessions/{user_id} # Active sessions
+
+# System Configuration
+GET  /api/admin/config/{module}    # Module settings
+PUT  /api/admin/config/{key}       # Update config
+
+# Notifications
+POST /api/admin/notification-rules
+GET  /api/admin/notifications/queue
+```
+
+**Frontend**: User directory, role matrix, permission simulator, config editor, notification rule builder
+
+***
+
+## 3. Document Management
+
+### 3.1 Data Model (Centralized across all modules)
+```sql
+Documents
+├── id, document_code, title, description, category, tags (JSON)
+├── file_name, file_path, file_size, mime_type, checksum
+├── owner_user_id, org_unit_id
+├── status (Draft, UnderReview, Approved, Archived, Obsolete)
+├── retention_period_months, retention_expiry, retention_status
+├── created_at, last_modified
+
+DocumentVersions
+├── id, document_id, version_number, change_summary, uploaded_by
+├── file_path, checksum
+
+DocumentWorkflows
+├── id, document_id, workflow_type, current_step, status
+├── approvers (JSON), comments
+
+ElectronicSignatures
+├── id, document_id, signer_user_id, signed_at, signature_data
+```
+
+### 2.2 Features & APIs
+```
+# Document Repository
+POST /api/documents/upload         # Multi-file upload + metadata
+GET  /api/documents/search         # Full-text + metadata search
+GET  /api/documents/{id}/download  # Version-aware download
+
+# Version Control
+POST /api/documents/{id}/new-version  # Upload new version
+GET  /api/documents/{id}/history     # Version timeline
+
+# Workflow & Approvals
+POST /api/documents/{id}/submit-review
+POST /api/documents/{id}/approve/{user_id}
+GET  /api/documents/pending-approval?user_id=123
+
+# Retention & eSignature
+POST /api/documents/{id}/esign/{user_id}
+GET  /api/documents/retention-due-soon
+```
+
+**Frontend**: Document library, version timeline, approval workflow, full-text search, e-signature pad
+
+***
+
+## 4. Communication & Collaboration
+
+### 4.1 Data Model
+```sql
+Meetings
+├── id, meeting_code, title, agenda, location (physical/virtual)
+├── start_datetime, end_datetime, timezone, recurrence_pattern
+├── organizer_id, attendees (JSON), status (Scheduled, InProgress, Completed, Cancelled)
+
+MeetingMinutes
+├── id, meeting_id, decisions (JSON), action_items (JSON), next_steps
+├── documented_by, documented_at
+
+CalendarIntegrations
+├── id, user_id, provider (Google, Outlook, iCal), access_token, sync_status
+
+NotificationQueue
+├── id, recipient_user_id, type (Task, Approval, Alert, Meeting), priority
+├── title, message, action_url, scheduled_delivery, delivered_at
+
+EmailTemplates
+├── id, template_key, subject, body_html, body_text, variables (JSON)
+```
+
+### 4.2 Features & APIs
+```
+# Meeting Management
+POST /api/meetings                 # Create + invite attendees
+POST /api/meetings/{id}/minutes   # Document decisions + auto-create tasks
+GET  /api/meetings/user/{id}?range=2026-01
+
+# Calendar Integration
+POST /api/calendar/connect         # OAuth flow for Google/Outlook
+POST /api/calendar/sync            # Two-way sync
+
+# Notifications
+POST /api/notifications/send       # Immediate delivery
+POST /api/notifications/bulk       # Batch notifications
+GET  /api/notifications/user/{id}?status=unread
+
+# Email Integration
+POST /api/email/send-template      # Templated emails
+GET  /api/email/integrations/status
+```
+
+**Frontend**: Meeting scheduler, agenda builder, minutes template, calendar views, notification center
+
+***
+
+## 5. Cross-Module Integration Points
+
+**Phase 9 supports ALL previous phases**:
+
+```
+Phase 1 Projects → Phase 9 Document Management → Contracts, Plans, Reports
+Phase 2 Financial → Phase 9 Approval Workflows → Budget Approvals
+Phase 5 Tasks → Phase 9 Notifications → Task Reminders, Escalations
+Phase 6 HCM → Phase 9 User Management → Employee Lifecycle
+Phase 7 GRC → Phase 9 Audit Trail → Immutable Document History
+Phase 8 Reports → Phase 9 Scheduled Distribution → Automated Report Delivery
+```
+
+**Universal Document Repository**:
+```
+All modules share Phase 9 Documents table:
+- Projects → Project Documents
+- Investments → Investment Memos  
+- Contracts → Contract Documents
+- HR → Employee Contracts
+- GRC → Policy Documents
+- Single search, unified retention, centralized approvals
+```
+
+***
+
+## 6. System Health & Monitoring
+
+Add admin dashboards:
+
+```
+System Health Dashboard:
+├── User Activity (logins, sessions, feature usage)
+├── API Performance (response times, error rates)
+├── Storage Usage (documents, database)
+├── Notification Delivery Rates
+├── Calendar Sync Status
+├── License/Compliance Status
+```
+
+***
+
+## 7. Deliverables
+
+**Backend (CodeIgniter 4)**:
+```
+1. Admin migrations: Users, Roles, Documents, Meetings, Notifications
+2. Enhanced auth system: JWT refresh, 2FA ready, session management
+3. Document storage service: Upload, versioning, full-text search (MySQL or Elasticsearch)
+4. Notification engine: Email (PHPMailer), In-app, SMS ready
+5. Calendar APIs: Google/Outlook OAuth integration
+6. Approval workflow engine (replaces ad-hoc workflows from earlier phases)
+```
+
+**Frontend (React + Tailwind)**:
+```
+1. Admin Console: User/role management, permission matrix, config editor
+2. Document Center: Library, search, workflow, e-signature
+3. Collaboration Hub: Meeting scheduler, notification center, calendar views
+4. System Health: Performance dashboards, usage analytics
+5. Universal search: Cross-module document + content search
+```
+
+**Sample End-to-End Flows**:
+```
+1. Project Document → Submit Review → Multi-level Approval → E-signature → Archive
+2. New Employee → User Creation → Role Assignment → Onboarding Meetings → Notification Sequence
+3. Executive Report → Schedule Monthly → Email Template → PDF Generation → Distribution
+4. Meeting Decision → Auto-create Tasks (Phase 5) → Assign Resources (Phase 6) → Notification
+```
+
+**Security & Compliance**:
+```
+- All admin actions audited
+- Document retention policies enforced
+- RBAC applied consistently across modules
+- PII/data classification support
+- GDPR/CCPA ready (data export, deletion requests)
+```
+
+***
+
+**Phase 9 completes the enterprise platform** with enterprise-grade administration, making the system production-ready for multi-user, multi-department deployment with full audit trail, security, and collaboration capabilities.

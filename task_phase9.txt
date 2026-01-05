@@ -1,0 +1,24 @@
+# Task List - Phase 9: Administrative Modules
+
+- [ ] Database Setup
+    - [ ] Create `system_config` and `users` (enhanced) tables
+    - [ ] Create `documents` and `doc_versions` tables
+    - [ ] Create `meetings` and `notifications` tables
+    - [ ] Create `audit_logs` table
+
+- [ ] Backend Implementation
+    - [ ] Implement `AdminService` (Config, RBAC)
+    - [ ] Create `DocumentManagement` Controller
+    - [ ] Implement `Collaboration` APIs (Meetings)
+    - [ ] Implement `NotificationEngine`
+
+- [ ] Frontend Implementation
+    - [ ] Create `AdminConsole` Layout
+    - [ ] Build `DocumentCenter` Interface
+    - [ ] Implement `CollaborationHub`
+    - [ ] Build `NotificationDrawer` Component
+
+- [ ] Integration & Testing
+    - [ ] Verify RBAC across all modules
+    - [ ] Test Document linking to Projects/Contracts
+    - [ ] Validate Calendar sync (mock or real)

@@ -1,0 +1,47 @@
+# Implementation Plan - Phase 7: Governance, Risk & Compliance
+
+## Goal Description
+Implement GRC modules to provide enterprise-wide control, including Risk Management, Compliance Tracking, and Governance workflows.
+
+## User Review Required
+- [ ] Define Risk Matrix scoring logic (e.g., Likelihood x Impact).
+- [ ] Confirm Regulatory Compliance territories and requirements.
+
+## Proposed Changes
+
+### Backend (CodeIgniter 4)
+#### [NEW] Database Migrations
+- `risk_register`: Central repository of risks.
+- `policies`: Documented policies and procedures.
+- `compliance_requirements`: Regulatory obligations.
+- `audits`: Internal/external audit findings.
+- `incidents`: Operational or compliance incidents.
+
+#### [NEW] Models
+- `RiskModel`, `PolicyModel`, `ComplianceModel`, `AuditModel`, `IncidentModel`.
+
+#### [NEW] Controllers & APIs
+- `RiskManagement`: Risk assessment, heatmap data.
+- `Governance`: Policy management, committee tracking.
+- `Compliance`: Calendar, audit logging.
+
+### Frontend (React)
+#### [NEW] Pages
+- `GRCDashboard`: Heatmaps and compliance status.
+- `RiskRegister`: List and detail view of risks.
+- `PolicyLibrary`: Searchable governance docs.
+- `ComplianceCalendar`: Timeline of regulatory deadlines.
+
+#### [NEW] Components
+- `RiskHeatmap`: 5x5 matrix visualization.
+- `ComplianceStatusChip`: Visual indicator of adherence.
+
+## Verification Plan
+### Automated Tests
+- Test Risk Score calculation logic.
+- Test Policy versioning and retrieval.
+
+### Manual Verification
+- Log a new Risk and visualize it on the Heatmap.
+- Upload a Policy document and version it.
+- Schedule a Compliance Audit.

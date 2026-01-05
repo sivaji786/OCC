@@ -1,0 +1,45 @@
+# Implementation Plan - Phase 8: Reporting & Analytics Engine
+
+## Goal Description
+Implement a unified Reporting & Analytics layer to provide Self-Service BI, Executive Dashboards, and Advanced Analytics across all modules (Projects, Finance, HCM, GRC).
+
+## User Review Required
+- [ ] Confirm KPIs for Board Reports.
+- [ ] Define access control for sensitive reports (e.g., salary data).
+
+## Proposed Changes
+
+### Backend (CodeIgniter 4)
+#### [NEW] Database Migrations
+- `report_definitions`: Saved report configurations.
+- `report_schedules`: Automation configuration.
+- `fact_tables`: Denormalized tables for performant querying (if simple views aren't enough).
+
+#### [NEW] Models
+- `ReportModel`, `AnalyticsModel`.
+
+#### [NEW] Controllers & APIs
+- `BusinessIntelligence`: Ad-hoc query execution.
+- `ExecutiveReporting`: Pre-defined board pack data.
+- `Analytics`: Trend analysis, forecasting endpoints.
+
+### Frontend (React)
+#### [NEW] Pages
+- `AnalyticsWorkspace`: Main hub for data exploration.
+- `BoardPack`: Executive overview page.
+- `ReportBuilder`: Drag-and-drop UI for custom reports.
+
+#### [NEW] Components
+- `ChartWidget`: Reusable wrapper for charting library (e.g., Recharts).
+- `ReportTable`: Dynamic table with grouping/aggregation.
+- `KPICard`: Standard metric display.
+
+## Verification Plan
+### Automated Tests
+- Test Query Builder logic (generating correct SQL/Analysis).
+- Test Report entitlement (RBAC).
+
+### Manual Verification
+- Build a custom report using the UI.
+- Generate the "Board Pack" and verify data accuracy against source modules.
+- Schedule a report and verify email/notification trigger.

@@ -1,0 +1,26 @@
+# Task List - Phase 6: Human Capital & Capability
+
+- [ ] Database Setup
+    - [ ] Create `employees` and `org_structure` tables
+    - [ ] Create `job_requisitions` and `applicants` tables
+    - [ ] Create `okrs` and `performance_reviews` tables
+    - [ ] Create `payroll_runs` and `compensation` tables
+    - [ ] Create `skills_inventory` table
+
+- [ ] Backend Implementation
+    - [ ] Implement `EmployeeModel` and `OrgStructureService`
+    - [ ] Create `HumanCapital` Controller (Profile, OrgChart)
+    - [ ] Implement `Recruitment` APIs
+    - [ ] Implement `Performance` APIs (OKRs, Reviews)
+
+- [ ] Frontend Implementation
+    - [ ] Create `HCMDashboard` & Navigation
+    - [ ] Build `OrgChart` Visualization
+    - [ ] Create `EmployeeProfile` View (Edit/View)
+    - [ ] Implement `RecruitmentBoard` (ATS)
+    - [ ] Build `OKRManager` Interface
+
+- [ ] Integration & Testing
+    - [ ] Link Employee to User (System Access)
+    - [ ] Verify Org Structure Hierarchy
+    - [ ] Test OKR linkage to Projects

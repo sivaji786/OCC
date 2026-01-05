@@ -1,0 +1,25 @@
+# Task List - Phase 3: Capital & Investment
+
+- [ ] Database Setup
+    - [ ] Create `capital_requests` and `allocations` tables
+    - [ ] Create `capital_pools` and `mandates` tables
+    - [ ] Create `assets` and `depreciation` tables
+    - [ ] Create `portfolios` table
+
+- [ ] Backend Implementation
+    - [ ] Implement `CapitalService` (Workflow)
+    - [ ] Create `PoolManagement` Controller
+    - [ ] Implement `AssetService` (Depreciation)
+    - [ ] Implement `Portfolio` APIs
+
+- [ ] Frontend Implementation
+    - [ ] Create `CapitalDashboard`
+    - [ ] Build `RequestForm` (CAPEX/OPEX)
+    - [ ] Create `AssetRegister` View
+    - [ ] Implement `DealFlow` Board
+    - [ ] Build `PortfolioAnalytics`
+
+- [ ] Integration & Testing
+    - [ ] Link Capital Requests to Projects
+    - [ ] Verify Asset integration with GL
+    - [ ] Test Portfolio aggregation logic

@@ -1,0 +1,48 @@
+# Implementation Plan - Phase 5: Execution & Operations
+
+## Goal Description
+Implement the Execution & Operations module to operationalize strategic plans. This includes Project Execution (WBS, Tasks, Timesheets), Operations Management (SOPs, Workflows), and Supply Chain/Procurement.
+
+## User Review Required
+- [ ] Confirm specific approval workflows for Timesheets and Change Requests.
+- [ ] Review data model for `WBS` and `Tasks` to ensure alignment with existing Project structure.
+
+## Proposed Changes
+
+### Backend (CodeIgniter 4)
+#### [NEW] Database Migrations
+- `wbs`: Work Breakdown Structure hierarchy.
+- `tasks`: Detailed tasks linked to WBS.
+- `timesheets`: Time logging linked to tasks/users.
+- `sops`: Standard Operating Procedures.
+- `purchase_orders`: Procurement management.
+- `inventory_items`: Stock tracking.
+
+#### [NEW] Models
+- `WbsModel`, `TaskModel`, `TimesheetModel`, `SopModel`, `PurchaseOrderModel`, `InventoryModel`.
+
+#### [NEW] Controllers & APIs
+- `ProjectExecution`: Manage WBS, tasks, gantt data.
+- `Operations`: Manage SOPs, capacity planning.
+- `Procurement`: Manage POs, inventory, vendors.
+
+### Frontend (React)
+#### [NEW] Pages
+- `ProjectExecutionPage`: Dashboard for WBS, Gantt, and Tasks.
+- `OperationsCenter`: SOP library and operational KPI dashboard.
+- `ProcurementDashboard`: Vendor management and PO tracking.
+
+#### [NEW] Components
+- `GanttChart`: Visual timeline for project tasks.
+- `KanbanBoard`: Task status management.
+- `TimesheetGrid`: Weekly time entry input.
+
+## Verification Plan
+### Automated Tests
+- Test API endpoints for WBS creation and Tree retrieval.
+- Test Inventory transaction logic (stock updates).
+
+### Manual Verification
+- Create a WBS hierarchy for a sample project.
+- Assign tasks and log time against them.
+- Create a Purchase Order and receive goods into Inventory.

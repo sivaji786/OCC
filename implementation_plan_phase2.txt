@@ -1,0 +1,49 @@
+# Implementation Plan - Phase 2: Financial Command & Control
+
+## Goal Description
+Add the "Financial Command & Control" (FMS) module, covering General Ledger, Budgeting, Cash Flow, Revenue, and Cost Management. Integrate with Phase 1 Projects.
+
+## User Review Required
+- [ ] Confirm Chart of Accounts structure.
+- [ ] Define Approval limits for Expenses.
+
+## Proposed Changes
+
+### Backend (CodeIgniter 4)
+#### [NEW] Database Migrations
+- `chart_of_accounts`, `journals`, `journal_lines`: Core GL.
+- `budgets`, `forecasts`: Planning.
+- `bank_accounts`, `cash_movements`: Treasury.
+- `contracts`, `invoices`: Revenue.
+- `cost_centers`, `expenses`: Cost control.
+
+#### [NEW] Models
+- `AccountModel`, `JournalModel`, `BudgetModel`, `ContractModel`, `ExpenseModel`.
+
+#### [NEW] Controllers & APIs
+- `FMS`: GL, Journals, Budgeting.
+- `Revenue`: Contracts, Invoicing.
+- `Cost`: Expenses, Procurement.
+
+### Frontend (React)
+#### [NEW] Pages
+- `FMSDashboard`: Financial overview.
+- `GeneralLedger`: COA tree and Journal entry.
+- `BudgetPlanner`: Grid-based planning.
+- `RevenueDashboard`: Contracts and Invoicing.
+- `CostCenterManager`: Expense tracking.
+
+#### [NEW] Components
+- `BudgetGrid`: Edit budgets by period.
+- `CashFlowChart`: Forecast vs Actuals.
+
+## Verification Plan
+### Automated Tests
+- Test Double-entry bookkeeping logic (Credits = Debits).
+- Test Budget vs Actual variance calculation.
+
+### Manual Verification
+- Create a Chart of Accounts.
+- Post a Journal Entry and verify balances.
+- Create a Contract and generate an Invoice.
+- Submit and Approve an Expense.

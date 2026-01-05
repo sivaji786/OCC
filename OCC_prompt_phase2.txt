@@ -1,0 +1,460 @@
+Use the following as a **separate prompt** to continue the same project in a next phase, focusing only on the new Financial Command & Control scope and integrating it with the existing Strategic Command System.[1]
+
+***
+
+**AI CODE GENERATION PROMPT (PHASE 2 – FINANCIAL COMMAND & CONTROL)**
+
+You are an expert full‑stack engineer.  
+Extend an existing web application called **“Strategic Command System”** built with:
+
+- Frontend: Vite + React (latest), Tailwind CSS, React Router, state management (React Query/Redux Toolkit).
+- Backend: PHP CodeIgniter 4 (latest) with REST APIs returning JSON.
+- Existing modules: Projects Management (Current Projects, Pipeline Projects) and Investment Initiatives Management, with user auth, RBAC, dashboards, and master data already in place.[1]
+
+In this phase, **add and integrate** the following macro-module:
+
+> **FINANCIAL COMMAND & CONTROL – Operation Command Centre (OCC)**
+
+Design and implement the architecture as a set of cohesive sub‑modules and APIs, reusing existing auth and layout where possible.
+
+***
+
+## 1. Architectural Requirements
+
+- Create a top-level **Financial Command & Control** section in navigation, with submenus:
+  - Financial Management System (FMS)
+  - Revenue Management
+  - Cost Management & Control
+- Ensure every new entity has:
+  - DB migration(s)
+  - Model(s)/Entity classes
+  - REST Controller(s) and routes
+  - Basic validation and error handling
+- Integrate with existing:
+  - Projects (for project-level profitability and cost allocation)
+  - Vendors / suppliers (for vendor payments and procurement)
+  - Customers / contracts (for revenue and billing)
+
+***
+
+## 2. Financial Management System (FMS)
+
+### 2.1 General Ledger & Accounting
+
+#### 2.1.1 Data Model
+
+Create tables/entities:
+
+1. **ChartOfAccounts**
+   - id, code, name, description
+   - type (Asset, Liability, Equity, Revenue, Expense)
+   - parent_account_id (nullable for hierarchy)
+   - is_posting (bool)
+   - status (Active/Inactive)
+   - created_at, updated_at
+
+2. **Journals**
+   - id, journal_number
+   - date
+   - description
+   - source_module (FMS, Revenue, Cost, Projects, Investments)
+   - reference_id (id of source record, e.g., invoice, payment)
+   - created_by, approved_by (nullable), approved_at (nullable)
+   - status (Draft, Posted, Reversed)
+
+3. **JournalLines**
+   - id, journal_id
+   - account_id (FK to ChartOfAccounts)
+   - debit_amount
+   - credit_amount
+   - description
+   - project_id (nullable)
+   - cost_center_id (nullable)
+   - vendor_id (nullable)
+   - customer_id (nullable)
+
+4. **InterCompanyTransactions**
+   - id
+   - from_entity_id
+   - to_entity_id
+   - description
+   - journal_id (link to GL impact)
+   - amount
+   - currency
+   - transaction_date
+   - status
+
+#### 2.1.2 Features & APIs
+
+- **Chart of Accounts Management**
+  - CRUD endpoints for chart of accounts.
+  - Support hierarchical accounts (parent/child).
+  - Validation to prevent deletion if account has journal lines.
+
+- **Automated Journal Entries**
+  - Service layer to generate journal entries automatically from:
+    - Billing/invoices (Revenue module).
+    - Vendor payments and procurement (Cost module).
+    - Project cost allocations and overhead allocations.
+  - Endpoints to:
+    - Create draft journal with lines.
+    - Post journal (lock lines, update ledger balances).
+    - Reverse journal.
+
+- **Inter-company Transactions**
+  - CRUD for inter-company records.
+  - Auto-generate paired journal entries for both entities (from/to).
+  - Status transitions (Draft → Posted → Settled).
+
+Frontend:
+
+- React pages for:
+  - COA management (tree view + table).
+  - Journal listing + detail (with lines).
+  - Inter-company transactions list + detail.
+
+***
+
+### 2.2 Budgeting & Forecasting
+
+#### 2.2.1 Data Model
+
+Create entities:
+
+1. **Budgets**
+   - id
+   - fiscal_year
+   - version_name (e.g., “Original”, “Revised 1”)
+   - level (Company, BusinessUnit, Project, CostCenter)
+   - reference_id (e.g., project_id or cost_center_id, depending on level)
+   - created_by, created_at
+   - status (Draft, Submitted, Approved, Locked)
+
+2. **BudgetLines**
+   - id, budget_id
+   - account_id (GL account)
+   - period (e.g., YYYY-MM for monthly)
+   - amount
+
+3. **Forecasts**
+   - id
+   - name
+   - type (Rolling, Scenario)
+   - horizon (Monthly/Quarterly)
+   - start_period, end_period
+   - base_budget_id (nullable)
+   - created_by, created_at
+
+4. **ForecastLines**
+   - id, forecast_id
+   - account_id
+   - period
+   - amount
+   - scenario_label (e.g., Base, Optimistic, Pessimistic)
+
+#### 2.2.2 Features & APIs
+
+- **Annual Budget Planning**
+  - Endpoints to:
+    - Create budgets per fiscal year and level (company/BU/project/cost center).
+    - Copy from previous year or base template.
+    - Submit/approve workflows (simple status transitions).
+
+- **Rolling Forecasts (Quarterly/Monthly)**
+  - APIs to generate a rolling forecast:
+    - Initialize from last approved budget.
+    - Override amounts per period and account.
+
+- **Scenario Modeling & What‑If Analysis**
+  - Ability to define multiple scenarios for a forecast.
+  - Endpoints to:
+    - Apply percentage adjustments by account group or cost center.
+    - Compare scenarios (return differences per account/period).
+
+Frontend:
+
+- Budget workspace:
+  - Grid/table style editor for budgets by account and period.
+- Forecast workspace:
+  - Views to compare base vs scenario forecasts.
+  - Simple charts (line/bar) for major accounts across scenarios.
+
+***
+
+### 2.3 Cash Flow Management
+
+#### 2.3.1 Data Model
+
+Create entities:
+
+1. **BankAccounts**
+   - id, name, bank_name
+   - account_number (masked in UI)
+   - currency
+   - opening_balance
+   - current_balance (derived or stored)
+   - status
+
+2. **CashMovements**
+   - id, bank_account_id
+   - movement_date
+   - type (Inflow, Outflow)
+   - category (CustomerReceipt, VendorPayment, Payroll, Transfer, Other)
+   - amount
+   - description
+   - linked_journal_id (nullable)
+
+3. **CashFlowForecasts**
+   - id
+   - name
+   - horizon_start_date, horizon_end_date
+   - created_at, created_by
+
+4. **CashFlowForecastLines**
+   - id, forecast_id
+   - date
+   - expected_inflow
+   - expected_outflow
+   - source_reference (optional metadata)
+
+#### 2.3.2 Features & APIs
+
+- **Cash Position Dashboard**
+  - API to compute current cash position:
+    - Sum balances of all active bank accounts.
+    - Breakdown by currency and account.
+
+- **Cash Flow Forecasting**
+  - Generate forecasts using:
+    - Open invoices (Revenue module) and payment terms.
+    - Planned vendor payments and cost items (Cost module).
+  - Allow manual adjustments.
+
+- **Treasury Management & Liquidity Analysis**
+  - Endpoints to:
+    - Simulate transfers between accounts.
+    - Compute liquidity ratios based on short-term obligations and cash/bank balances.
+
+Frontend:
+
+- Cash dashboard with:
+  - Bank accounts list and balances.
+  - Time-series chart for forecasted net cash position.
+  - Tabs for movements and forecast definitions.
+
+***
+
+## 3. Revenue Management Module
+
+### 3.1 Data Model
+
+Create entities:
+
+1. **Contracts**
+   - id, contract_number
+   - customer_id
+   - project_id (nullable)
+   - contract_type (Fixed, T&M, Subscription, Hybrid)
+   - start_date, end_date
+   - total_value
+   - currency
+   - status (Draft, Active, Suspended, Terminated, Expired)
+   - technical_summary, commercial_summary, legal_summary (text)
+
+2. **ContractDocuments**
+   - id, contract_id
+   - title, type (technical, commercial, legal, annex, other)
+   - file_path / file_url
+   - version_number
+   - uploaded_at, uploaded_by
+
+3. **BillingSchedules**
+   - id, contract_id
+   - billing_type (Milestone, Recurring, Usage)
+   - description
+   - amount
+   - currency
+   - due_date or recurrence_pattern
+   - status (Planned, Invoiced, Paid, Overdue)
+
+4. **Invoices**
+   - id, invoice_number
+   - contract_id, customer_id
+   - issue_date, due_date
+   - amount, currency
+   - status (Draft, Issued, Paid, Overdue, Cancelled)
+   - linked_journal_id (nullable)
+
+5. **RecurringRevenueRecords**
+   - id, contract_id
+   - period (YYYY-MM)
+   - recognized_revenue
+   - deferred_revenue_balance
+
+6. **CustomerProfitability**
+   - Materialized view or table to store computed metrics per customer/period:
+     - revenue, direct_cost, allocated_overhead, gross_margin, margin_percentage.
+
+### 3.2 Features & APIs
+
+- **Contract Lifecycle Management**
+  - CRUD for contracts and their documents.
+  - Status transitions with validations (e.g., cannot move to Active without required docs).
+  - Link contracts to projects where applicable.
+
+- **Billing & Invoicing Automation**
+  - Endpoints to:
+    - Generate invoices from billing schedules (milestones, recurring).
+    - Update schedule statuses (Planned → Invoiced → Paid).
+    - Trigger automated journal entries in GL.
+
+- **Revenue Forecasting**
+  - APIs to:
+    - Project revenue by period based on active contracts and billing schedules.
+    - Distinguish between committed and expected revenue.
+
+- **Customer Profitability Analysis**
+  - Compute and expose:
+    - Revenue, direct project costs, allocated overhead per customer and period.
+  - Endpoints for dashboards and detailed breakdown.
+
+- **Recurring Revenue Tracking**
+  - Track monthly recurring revenue (MRR) and annual recurring revenue (ARR) from subscription/recurring contracts.
+  - Expose time-series metrics for MRR/ARR and churn (if cancellation data exists).
+
+Frontend:
+
+- Contract list and detail views (with tabs: Overview, Documents, Billing, Invoices, Profitability).
+- Revenue dashboard for:
+  - Revenue by customer, project, period.
+  - MRR/ARR charts.
+
+***
+
+## 4. Cost Management & Control
+
+### 4.1 Data Model
+
+Create entities:
+
+1. **CostCenters**
+   - id, code, name, description
+   - type (HumanCapital, Overhead, Operations, Other)
+   - department_id (nullable)
+   - status
+
+2. **CostCenterAssignments**
+   - id, cost_center_id
+   - resource_id (for human capital/labor)
+   - valid_from, valid_to
+
+3. **Expenses**
+   - id
+   - cost_center_id
+   - category (Salary, Benefit, VendorPayment, Maintenance, Depreciation, OtherOpEx)
+   - vendor_id (nullable)
+   - description
+   - amount
+   - currency
+   - incurred_date
+   - status (Draft, Submitted, Approved, Posted)
+   - linked_journal_id (nullable)
+   - project_id (nullable)
+
+4. **ExpenseApprovalWorkflow**
+   - id, expense_id
+   - approver_id
+   - status (Pending, Approved, Rejected)
+   - comment
+   - action_date
+
+5. **ProcurementRequests**
+   - id
+   - requester_id
+   - vendor_id (nullable)
+   - description
+   - estimated_amount
+   - status (Draft, Submitted, Approved, Ordered, Received, Closed)
+   - linked_project_id (nullable)
+
+6. **OverheadAllocations**
+   - id
+   - period (YYYY-MM)
+   - source_cost_center_id
+   - target_project_id or target_cost_center_id
+   - allocation_basis (Headcount, Revenue, DirectCost, Custom)
+   - allocation_percentage
+   - amount
+   - linked_journal_id (nullable)
+
+### 4.2 Features & APIs
+
+- **Cost Center Management**
+  - CRUD for cost centers and assignments.
+  - Link cost centers to human capital, vendor costs, overheads, maintenance, depreciation, and operational expenses.
+
+- **Expense Tracking & Approval Workflows**
+  - Endpoints to:
+    - Create/submit expenses.
+    - Approve/reject with multi-level approval support (simple sequential chain).
+    - Post approved expenses to GL.
+
+- **Procurement & Vendor Management**
+  - CRUD for procurement requests; basic lifecycle (Draft → Submitted → Approved → Ordered → Received → Closed).
+  - Integrate vendor data from existing vendor/supplier module.
+  - Expose data for vendor spend analysis.
+
+- **Profitability Analysis by Project**
+  - APIs to compute:
+    - Total revenue, direct cost, allocated overhead, and margin for each project.
+  - Use revenue from Contracts/Invoices and costs from Expenses and OverheadAllocations.
+
+- **Overhead Allocation**
+  - Define allocation rules by period and basis.
+  - Run allocation process to:
+    - Generate allocation records.
+    - Trigger corresponding GL journals.
+
+Frontend:
+
+- Cost center management screens.
+- Expense list + detail with approval UI.
+- Procurement screen with status tracking.
+- Project profitability dashboard showing revenue, cost, overhead, and margin.
+
+***
+
+## 5. Integration & UX
+
+- Reuse existing layout (sidebar, top bar, auth).
+- Ensure all financial data views allow:
+  - Filtering, sorting, pagination.
+  - CSV/Excel export endpoints for lists where relevant.
+- Add quick links from:
+  - Project detail → project profitability & cost breakdown.
+  - Customer detail → revenue and profitability view.
+  - Vendor detail → spend and payment view.
+
+***
+
+## 6. Deliverables
+
+Generate:
+
+1. **CodeIgniter 4**
+   - Migrations and models for all new entities.
+   - REST controllers, routes, and service-layer logic for business rules (posting journals, allocations, forecasts, etc.).
+2. **React + Vite + Tailwind**
+   - New routes and pages for the OCC modules described above.
+   - Representative UI components (tables, forms, charts placeholders) for main workflows: COA, budgets, forecasts, cash dashboard, contracts, invoices, expenses, and project profitability.
+3. Example end‑to‑end flows:
+   - Contract → Billing schedule → Invoice → GL journal → Revenue dashboards.
+   - Expense → Approval → GL posting → Cost and project profitability.
+   - Budget creation → Scenario forecast → Comparison view.
+
+Write code that can integrate smoothly with the existing Phase 1 modules and maintain consistent naming, patterns, and UX.
+
+***
+
+This prompt is intended to be used **after** the initial Strategic Command System codebase has been generated; it should extend, not replace, the existing functionality.[1]
+

@@ -1,0 +1,323 @@
+**AI CODE GENERATION PROMPT (PHASE 5 – EXECUTION & OPERATIONS)**
+
+You are an expert full-stack engineer extending the **"Strategic Command System"** with:
+
+- **Existing modules**: Strategic Projects, Financial OCC, Capital & Investment, Partnership/Collaboration (Phases 1-4)
+- **Tech stack**: Vite + React (latest) + Tailwind CSS | PHP CodeIgniter 4 REST APIs | JWT/RBAC
+
+**PHASE 5**: Add **Execution & Operations** modules that operationalize strategic plans with tactical execution capabilities.
+
+***
+
+## 1. Navigation & Architecture
+
+Add new main menu: **Execution & Operations**
+```
+├── Project Execution
+├── Operations Management  
+├── Supply Chain & Procurement
+└── Operations Dashboard
+```
+
+**Every entity requires**: DB migrations + Models + REST APIs + RBAC + Integration with existing modules
+
+***
+
+## 2. Project Execution Module
+
+### 2.1 Data Model
+
+```sql
+-- Work Breakdown Structure (WBS)
+WBS
+├── id, project_id, parent_wbs_id, wbs_code, name, description
+├── level (1-5), sequence, planned_start, planned_end
+├── baseline_hours, baseline_cost
+
+Tasks
+├── id, wbs_id, task_code, name, description, priority
+├── assigned_to_user_id, assigned_team_id
+├── planned_start, planned_end, actual_start, actual_end
+├── planned_hours, actual_hours, remaining_hours
+├── status (NotStarted, InProgress, Review, Completed, Blocked)
+├── dependencies (JSON array of task_ids)
+
+Timesheets
+├── id, user_id, task_id, date, hours_logged, description, approved
+
+TaskAssignments
+├── id, task_id, user_id, role, allocation_pct, start_date, end_date
+
+ProjectDocuments
+├── id, project_id, wbs_id?, category (Plan, Spec, Deliverable, Report)
+├── title, file_path, version, status, approved_by, approved_date
+
+ChangeRequests
+├── id, project_id, wbs_id?, type (Scope, Schedule, Cost, Quality)
+├── description, impact_assessment (JSON), status, priority
+```
+
+### 2.2 Features & APIs
+
+**Work Breakdown Structure**
+```
+POST /api/projects/{id}/wbs        # Create WBS hierarchy
+GET  /api/projects/{id}/wbs-tree   # Hierarchical tree view
+PUT  /api/wbs/{id}/baseline        # Set baseline (locks planning)
+```
+
+**Task Management**
+```
+POST /api/tasks                    # Create task with dependencies
+PUT  /api/tasks/{id}/assign        # Assign users/teams
+PUT  /api/tasks/{id}/status        # Update status + auto-notify
+GET  /api/my-tasks                 # Personal task dashboard
+```
+
+**Resource Scheduling**
+```
+GET  /api/resources/availability?period=2026-01
+POST /api/schedule/optimize        # Simple resource leveling
+GET  /api/projects/{id}/gantt      # Gantt chart data
+```
+
+**Time Tracking & Timesheets**
+```
+POST /api/timesheets               # Log hours against task
+POST /api/timesheets/bulk-approve  # Manager approval workflow
+GET  /api/user/{id}/timesheet-summary
+```
+
+**Document Management**
+```
+POST /api/documents/upload         # File upload + versioning
+GET  /api/projects/{id}/documents?category=Deliverable&status=Approved
+POST /api/documents/{id}/approve
+```
+
+**Quality Management (PDCA)**
+```
+QualityPlans
+├── id, project_id, wbs_id?, phase (Plan, Do, Check, Act)
+├── metrics, targets, responsible, status
+
+QualityAudits
+├── id, quality_plan_id, audit_date, findings, corrective_actions
+```
+
+**Change Request Management**
+```
+POST /api/change-requests          # Submit with impact assessment
+POST /api/change-requests/{id}/assess # PM assesses impact
+POST /api/change-requests/{id}/approve # CAB/ECB approval
+```
+
+### 2.3 Frontend Screens
+```
+Project Execution Dashboard
+├── WBS Tree Navigator + Gantt Timeline
+├── My Tasks (Kanban: ToDo→InProgress→Review→Done)
+├── Timesheet Entry (weekly view)
+├── Document Library (filters + approval workflow)
+├── Change Requests (funnel view)
+└── Quality Dashboard (PDCA cycle progress)
+```
+
+***
+
+## 3. Operations Management
+
+### 3.1 Data Model
+
+```sql
+SOPs (Standard Operating Procedures)
+├── id, code, title, category, version, effective_date
+├── content (Markdown/HTML), steps (JSON), owner_department
+├── frequency (Daily, Weekly, Monthly), approval_status
+
+ProcessWorkflows
+├── id, name, trigger_type (Manual, Scheduled, Event)
+├── steps (JSON: {step_name, assigned_role, duration, conditions})
+├── zapier_webhook_url, erp_integration_id
+
+CapacityPlans
+├── id, planning_period (YYYY-MM), department_id
+├── workforce_required, workforce_available
+├── equipment_required, budget_required, budget_allocated
+
+PerformanceKPIs
+├── id, department_id?, team_id?, kpi_code, name, target, threshold
+├── actual_value, period, trend_direction, status (Green/Yellow/Red)
+
+ImprovementInitiatives
+├── id, kpi_id, initiative_name, baseline_value, target_value
+├── status, owner, due_date, impact_score
+
+OperationalRisks
+├── id, risk_code, category, description, likelihood (1-5), impact (1-5)
+├── kri_thresholds (JSON), owner_id, mitigation_plan, status
+```
+
+### 3.2 Features & APIs
+
+**SOP Library**
+```
+GET  /api/sops?category=Procurement&status=Approved
+POST /api/sops/{id}/execute        # Log SOP execution
+GET  /api/sops/{id}/execution-history
+```
+
+**Process Automation**
+```
+POST /api/workflows/{id}/execute   # Manual trigger
+POST /api/workflows/webhook        # Zapier/ERP integration endpoint
+GET  /api/workflows/{id}/instances # Running/completed instances
+```
+
+**Capacity Planning**
+```
+POST /api/capacity/plan           # Generate plan from demand forecast
+GET  /api/capacity/gaps?period=2026-Q1
+```
+
+**Performance Monitoring**
+```
+GET  /api/kpis/dashboard          # Real-time KPI dashboard
+POST /api/kpis/{id}/update        # Log actual values
+GET  /api/performance/reports?department=Engineering
+```
+
+**Continuous Improvement**
+```
+POST /api/improvements/track      # New initiative
+GET  /api/improvements/gaps       # KPIs below target
+```
+
+**Operational Risk Management**
+```
+POST /api/risks/{id}/kri-check    # Automated KRI monitoring
+GET  /api/risks/heatmap?department=Operations
+```
+
+### 3.3 Frontend Screens
+```
+Operations Command Center
+├── Real-time KPI Dashboard (RAG status)
+├── SOP Library (searchable + execution logging)
+├── Capacity Planning (gaps visualization)
+├── Workflow Monitor (running instances)
+├── Performance Scorecards (department/team)
+├── Improvement Tracker (gap → initiative)
+└── Risk Heatmap (KRIs + mitigation status)
+```
+
+***
+
+## 4. Supply Chain & Procurement
+
+### 4.1 Data Model
+
+```sql
+-- Enhanced Vendor Management (extends Phase 4)
+VendorLicenses
+├── id, vendor_id, license_type, expiry_date, status, renewal_alert_days
+
+PurchaseOrders
+├── id, po_number, vendor_id, project_id?, expected_delivery_date
+├── line_items (JSON), total_amount, status (Draft, Issued, PartiallyReceived, Received, Closed)
+
+InventoryItems
+├── id, item_code, name, category, unit, current_stock, min_stock, max_stock
+├── reorder_point, lead_time_days, valuation_method (FIFO/LIFO)
+
+InventoryTransactions
+├── id, inventory_item_id, type (Receipt, Issue, Adjustment), quantity, reference_po_id
+
+ProcurementContracts
+├── id, vendor_id, contract_number, type (Framework, Spot), start_date, end_date
+├── min_commitment, ceiling_amount, terms (JSON)
+```
+
+### 4.2 Features & APIs
+
+**Vendor Management**
+```
+GET  /api/vendors?license_status=ExpiringSoon
+POST /api/vendors/{id}/performance-update
+```
+
+**Purchase Order Management**
+```
+POST /api/pos                    # Create PO from requisition
+PUT  /api/pos/{id}/receive-goods # Partial/complete receipt
+POST /api/pos/{id}/invoice-match # 3-way matching
+```
+
+**Inventory Tracking**
+```
+GET  /api/inventory/dashboard    # Stock levels + reorder alerts
+POST /api/inventory/adjust       # Stock adjustments
+GET  /api/inventory/valuation    # Current inventory value
+```
+
+**Contract Management**
+```
+POST /api/procurement-contracts  # Framework/spot contracts
+GET  /api/contracts/vendor-summary/{vendor_id}
+```
+
+### 4.3 Frontend Screens
+```
+Supply Chain Dashboard
+├── Vendor Performance (scorecards + license alerts)
+├── PO Tracker (funnel: Draft→Issued→Received→Closed)
+├── Inventory Dashboard (stock levels, reorder points)
+├── Contract Overview (commitments vs spend)
+└── Procurement Analytics (vendor spend, category spend)
+```
+
+***
+
+## 5. Key Integrations with Previous Phases
+
+```
+Phase 1 Projects ↔ Phase 5 WBS/Tasks → Timesheets → Phase 2 GL
+Phase 3 Capital Requests → Phase 5 POs → Inventory → Assets
+Phase 4 Partners → Phase 5 Vendors → Contracts → Revenue Share
+Phase 2 Cost Centers ↔ Phase 5 Departments → Capacity → Performance KPIs
+Phase 5 SOPs → Phase 2 Workflows → Financial Journals (automation)
+```
+
+***
+
+## 6. Deliverables
+
+**Backend (CodeIgniter 4)**:
+```
+1. Migrations + Models: WBS, Tasks, Timesheets, Documents, SOPs, Workflows, Inventory
+2. REST APIs: Task assignment, timesheet approval, PO lifecycle, KPI updates
+3. Service layer: WBS rollups, capacity calculations, inventory valuation, RAG status
+4. Integration endpoints: Project→WBS, PO→GL, Vendor→Partner sync
+```
+
+**Frontend (React + Tailwind)**:
+```
+1. Project Execution: WBS tree, Gantt, task Kanban, timesheet weekly view
+2. Operations: KPI dashboard, SOP library, capacity planner, risk heatmap
+3. Procurement: PO funnel, inventory cards, vendor scorecards
+4. Cross-module deep-links and embedded workflows
+```
+
+**Sample End-to-End Flows**:
+```
+1. Strategic Project (Phase 1) → WBS + Tasks → Resource Assignment → Timesheets → GL Posting (Phase 2)
+2. Capital Approval (Phase 3) → PO Creation → Inventory Receipt → Asset Registration
+3. Partner Contract (Phase 4) → Vendor Contract → POs → Performance Scoring → Revenue Share
+4. Operations KPI Alert → Improvement Initiative → SOP Update → Workflow Automation
+```
+
+**Code Standards**: Match Phases 1-4 patterns, validation, Tailwind design system, and module integration architecture.
+
+***
+
+Phase 5 transforms strategic planning into operational execution with full traceability from high-level objectives through tactical work management to financial outcomes.

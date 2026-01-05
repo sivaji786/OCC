@@ -1,0 +1,458 @@
+Use this as a **separate Phase 3 prompt** that extends the same Strategic Command System application with new Capital & Investment modules, assuming Phases 1–2 are already implemented (projects, investments, and financial OCC).[1]
+
+***
+
+**AI CODE GENERATION PROMPT (PHASE 3 – CAPITAL & INVESTMENT MODULES)**
+
+You are an expert full‑stack engineer.  
+Extend the existing **“Strategic Command System”** that already includes:
+
+- Projects Management, Investment Initiatives, and Financial Command & Control (GL, budgeting, cash flow, revenue, cost).[1]
+- Tech stack:
+  - Frontend: Vite + React (latest), Tailwind CSS, React Router, React Query/Redux Toolkit.
+  - Backend: PHP CodeIgniter 4 (latest), REST APIs (JSON), JWT/RBAC.
+
+In this phase, add a **Capital & Investment** layer with three main components:
+
+1. Capital Management System  
+2. Ready-to-Invest Pool Management  
+3. Asset Control Office (Asset Register & Portfolio Asset Management)
+
+Integrate them with existing financial and project/investment data wherever relevant.[1]
+
+***
+
+## 1. Global Architectural Requirements
+
+- Add a new main menu: **Capital & Investment** with submenus:
+  - Capital Deployment
+  - Ready-to-Invest Pool
+  - Asset Register
+  - Portfolio Asset Management
+- For every new entity:
+  - Create DB migrations, models/entities, service layer, REST controllers, and routes.
+  - Implement validation, error handling, status transitions, and linking to existing modules (projects, investments, GL accounts, cost centers).
+- Ensure all new UIs reuse existing layout and auth, with list/detail views, filters, and basic charts.
+
+***
+
+## 2. Capital Management System
+
+### 2.1 Capital Deployment
+
+#### 2.1.1 Data Model
+
+Create entities:
+
+1. **CapitalRequests**
+   - id
+   - request_number
+   - requester_id
+   - title
+   - description
+   - related_project_id (nullable)
+   - related_investment_id (nullable)
+   - category (CAPEX, OPEX, Mixed)
+   - requested_amount
+   - currency
+   - rationale
+   - status (Draft, Submitted, UnderReview, FinancialAnalysis, ApprovalPending, Approved, Rejected, Cancelled)
+   - created_at, updated_at
+
+2. **CapitalRequestWorkflowSteps**
+   - id
+   - capital_request_id
+   - step_name (Request, Review, FinancialAnalysis, Approvals, Procurement)
+   - assigned_to
+   - started_at
+   - completed_at (nullable)
+   - status (Pending, InProgress, Completed)
+   - comments
+
+3. **CapitalAllocations**
+   - id
+   - capital_request_id
+   - approved_amount
+   - capex_amount
+   - opex_amount
+   - allocated_from_pool_id (nullable)
+   - allocation_date
+   - status (Planned, Committed, Deployed)
+
+4. **InvestmentPerformanceRecords**
+   - id
+   - capital_request_id or investment_id (nullable, depending on linkage)
+   - period (YYYY-MM or date range)
+   - invested_amount
+   - realized_return
+   - unrealized_gain_loss
+   - roi_percentage
+   - notes
+
+#### 2.1.2 Features & APIs
+
+- **Investment Approval Workflow**
+  - Implement the workflow: Request → Review → Financial analysis → Approvals → Procurement.
+  - Endpoints to:
+    - Create and submit capital requests.
+    - Progress through workflow steps (change status, assign reviewers/approvers, add comments).
+    - Enforce simple rules: e.g., cannot move to ApprovalPending until financial analysis is marked Completed.
+
+- **Capital Allocation Optimization**
+  - Provide APIs to:
+    - Suggest allocation from available capital pools based on criteria (e.g., mandate, sector, risk limit, time horizon).
+    - Return optimized split between multiple pools if needed (simple heuristic is acceptable, but keep logic encapsulated).
+
+- **CAPEX vs OPEX Tracking**
+  - Track approved and deployed amounts split into CAPEX and OPEX per request.
+  - Integrate with GL and cost/revenue modules:
+    - Provide endpoints to list GL postings linked to each capital deployment.
+  - Expose summary metrics by category and period.
+
+- **Investment Performance Monitoring**
+  - APIs to:
+    - Record periodic performance metrics for deployments/investments.
+    - Compute ROI, IRR proxy, and cumulative performance.
+  - Support portfolio-level aggregation by sector, project, and mandate.
+
+Frontend:
+
+- Capital Requests List & Detail:
+  - Status, amounts, category, links to projects/investments.
+  - Workflow timeline/step tracker with actions.
+- Capital Allocation View:
+  - Show allocation from pools, CAPEX/OPEX breakdown, and deployment status.
+- Performance Dashboard:
+  - Simple charts or KPIs for investment performance over time.
+
+***
+
+## 3. Ready-to-Invest Pool Management
+
+### 3.1 Data Model
+
+Create entities:
+
+1. **CapitalPools**
+   - id
+   - name
+   - description
+   - source_type (InternalCash, ExternalInjection, Fund, CreditLine, Other)
+   - currency
+   - committed_amount
+   - available_amount
+   - start_date, end_date (nullable)
+   - status (Active, Inactive)
+
+2. **CapitalPoolMovements**
+   - id
+   - pool_id
+   - movement_date
+   - type (Injection, Deployment, Return, Adjustment)
+   - amount
+   - description
+   - related_capital_request_id (nullable)
+
+3. **InvestmentMandates**
+   - id
+   - pool_id (nullable; mandates can be pool-specific or global)
+   - name
+   - description
+   - sector_focus (list/JSON)
+   - min_ticket_size
+   - max_ticket_size
+   - risk_profile (Conservative, Balanced, Aggressive)
+   - geographic_focus (JSON or text)
+   - return_target (e.g., target IRR)
+   - horizon (Short, Mid, Long)
+
+4. **InvestmentOpportunities**
+   - id
+   - title
+   - description
+   - origin_source
+   - stage (InitialScreening, DueDiligence, TermSheet, Closing, PostInvestment)
+   - estimated_investment_amount
+   - currency
+   - related_project_id (nullable)
+   - related_external_deal_id (nullable)
+   - risk_rating (numeric or categorical)
+   - fit_with_mandate_score (0–100)
+   - created_at, updated_at
+
+5. **OpportunityStageHistory**
+   - id
+   - investment_opportunity_id
+   - stage_name
+   - entered_at
+   - exited_at (nullable)
+   - notes
+
+6. **DeploymentPlans**
+   - id
+   - investment_opportunity_id
+   - capital_pool_id
+   - planned_deployment_amount
+   - planned_deployment_date
+   - status (Planned, Approved, Deployed, Cancelled)
+
+### 3.2 Features & APIs
+
+- **Available Capital (Cash Flow & Injection)**
+  - APIs to:
+    - Track pool balances using committed_amount and movements.
+    - Integrate with cash accounts and financial OCC where possible (e.g., reference bank accounts or GL balances for reconciliation).
+
+- **Investment Criteria & Mandates**
+  - CRUD for investment mandates.
+  - Provide endpoints to:
+    - Evaluate an opportunity against a mandate (constraints like size, sector, risk profile).
+    - Return a fit score and reasons/flags.
+
+- **Deal Flow Management**
+  - Pipeline: Initial Screening → Due Diligence → Term Sheet Negotiation → Closing → Post-Investment Monitoring.
+  - Endpoints to:
+    - Manage stage transitions and record history.
+    - Attach due diligence references (link to existing due diligence module if available from Phase 1).
+    - Record key dates (term sheet signed, closing date, etc.).
+
+- **Investment Opportunity Pipeline**
+  - APIs for:
+    - Listing opportunities by stage, sector, ticket size, source.
+    - Aggregating total potential deployment and expected returns.
+
+- **Risk Analysis**
+  - Store and expose:
+    - Risk rating per opportunity.
+    - Qualitative risk notes (e.g., regulatory, market, execution).
+  - Optional: simple risk scoring matrix; keep logic encapsulated for later enhancement.
+
+- **Deployment Timeline Planning**
+  - Endpoints to:
+    - Define deployment plans using DeploymentPlans.
+    - View deployment schedules by pool, opportunity, and time.
+    - Detect over-commitments when planned deployments exceed available capital in a given period.
+
+Frontend:
+
+- Capital Pool Dashboard:
+  - List of pools with committed vs available capital, movements history.
+- Mandates & Criteria:
+  - Mandate list, detail, and UI to view how current opportunities fit each mandate.
+- Deal Flow Board:
+  - Kanban-style board by stage (Initial Screening, Due Diligence, Term Sheet, Closing, Post-Investment).
+- Deployment Planner:
+  - Calendar/timeline-like view showing planned deployments by pool and opportunity.
+
+***
+
+## 4. Asset Control Office
+
+### 4.1 Asset Register & Management
+
+#### 4.1.1 Data Model
+
+Create entities:
+
+1. **Assets**
+   - id
+   - asset_code
+   - name
+   - description
+   - category (IT, RealEstate, Equipment, Vehicle, Intangible, Other)
+   - acquisition_date
+   - acquisition_cost
+   - capex_request_id (nullable, link to CapitalRequest)
+   - useful_life_years
+   - salvage_value
+   - location
+   - owning_department_id (nullable)
+   - current_status (Planned, InService, UnderMaintenance, Retired, Disposed)
+   - linked_project_id (nullable)
+   - linked_investment_id (nullable)
+
+2. **AssetLifecycleEvents**
+   - id
+   - asset_id
+   - event_type (Planning, Acquisition, Commissioning, Maintenance, Upgrade, Transfer, Disposal)
+   - event_date
+   - description
+   - related_reference (e.g., PO number, ticket id)
+
+3. **DepreciationSchedules**
+   - id
+   - asset_id
+   - method (StraightLine, DecliningBalance, Custom)
+   - start_date
+   - end_date
+   - periodicity (Monthly, Yearly)
+
+4. **DepreciationEntries**
+   - id
+   - asset_id
+   - period (YYYY-MM)
+   - depreciation_amount
+   - accumulated_depreciation
+   - net_book_value
+   - linked_journal_id (nullable)
+
+5. **AssetMaintenanceSchedules**
+   - id
+   - asset_id
+   - maintenance_type (Preventive, Corrective)
+   - scheduled_date
+   - completed_date (nullable)
+   - status (Planned, InProgress, Completed, Cancelled)
+   - notes
+
+6. **AssetPerformanceRecords**
+   - id
+   - asset_id
+   - period (YYYY-MM or date range)
+   - uptime_percentage
+   - utilization_rate
+   - maintenance_cost
+   - performance_notes
+
+#### 4.1.2 Features & APIs
+
+- **Asset Tracking (Registration)**
+  - CRUD for asset master data.
+  - Ability to register assets from capital requests or procurement flows.
+
+- **Asset Lifecycle Management**
+  - APIs to record lifecycle events (planning → acquisition → operations/maintenance → disposal).
+  - Update current_status based on events.
+
+- **Depreciation & Amortization**
+  - Service to:
+    - Generate depreciation schedules per asset according to method and useful life.
+    - Create periodic DepreciationEntries.
+    - Optionally post depreciation to GL (linking to appropriate accounts).
+
+- **Asset Performance Monitoring**
+  - Expose KPIs:
+    - Uptime, utilization, maintenance cost per asset/period.
+  - Enable simple comparison between similar assets.
+
+Frontend:
+
+- Asset Register:
+  - List with filters (category, status, location, project).
+  - Detail page with tabs: Overview, Lifecycle, Depreciation, Maintenance, Performance.
+- Maintenance Calendar:
+  - View upcoming and overdue maintenance tasks.
+
+***
+
+### 4.2 Portfolio Asset Management
+
+#### 4.2.1 Data Model
+
+Create entities:
+
+1. **InvestmentPortfolios**
+   - id
+   - name
+   - description
+   - owner_id
+   - type (Internal, External, Mixed)
+   - benchmark (optional text)
+   - status (Active, Closed)
+
+2. **PortfolioAssets**
+   - id
+   - portfolio_id
+   - asset_id (for physical/intangible assets) or investment_id (financial investments)
+   - allocation_amount
+   - allocation_percentage
+   - acquisition_date
+   - current_valuation
+   - currency
+
+3. **AssetValuationRecords**
+   - id
+   - portfolio_asset_id
+   - valuation_date
+   - valuation_amount
+   - method (Market, DCF, Appraisal, Other)
+   - notes
+
+4. **AssetRiskExposures**
+   - id
+   - portfolio_asset_id
+   - assessment_date
+   - risk_factors (JSON/text – market, credit, operational, regulatory, etc.)
+   - risk_score
+   - notes
+   - linked_okrs_or_objectives (text/JSON for potential impact on OKRs)
+
+#### 4.2.2 Features & APIs
+
+- **Investment Portfolio Tracking**
+  - CRUD for portfolios and portfolio assets.
+  - APIs to:
+    - Compute total value, allocations by sector, asset class, or region.
+    - Track changes in composition over time.
+
+- **Asset Valuation & Revaluation**
+  - Endpoints to:
+    - Record valuation events for portfolio assets.
+    - Recalculate current_valuation and unrealized gain/loss.
+  - Support simple history queries and time-series outputs.
+
+- **Asset Allocation Monitoring**
+  - Provide metrics:
+    - Allocation by class, sector, geography vs target allocation (if defined).
+  - Detect breaches of allocation thresholds and flag them.
+
+- **Risk Exposure Analysis**
+  - Store risk scores and qualitative risk factors.
+  - APIs to:
+    - Aggregate risk exposure at portfolio level.
+    - Show potential threats to strategic objectives/OKRs (textual references).
+
+Frontend:
+
+- Portfolio Dashboard:
+  - Portfolio list and key KPIs (value, return, risk indicator).
+- Portfolio Detail:
+  - Allocation charts (by sector/class/region).
+  - Asset list with valuation and risk status.
+- Risk Exposure View:
+  - Risk heatmap-style tables or simple indicators for assets and portfolios.
+
+***
+
+## 5. Integration & UX Requirements
+
+- Link flows:
+  - Capital Requests → Capital Pools → Assets/Investments → Portfolios.
+  - Asset & investment views should deep-link to related project, investment initiative, and financial views where applicable.
+- Ensure exports (CSV/Excel) for key lists:
+  - Capital requests, pools/movements, opportunities, assets, portfolios.
+- Maintain consistent naming, status enums, and UI styling with previous phases.
+
+***
+
+## 6. Deliverables
+
+Generate:
+
+1. **Backend (CodeIgniter 4)**
+   - Migrations, models, services, controllers, and routes for all new entities and features.
+   - Core business logic for workflows, schedules, depreciation, allocations, and pipeline transitions.
+2. **Frontend (Vite + React + Tailwind)**
+   - New routes for Capital & Investment.
+   - Representative pages for:
+     - Capital deployment workflow
+     - Pool & mandate dashboards
+     - Deal flow & deployment planner
+     - Asset register & maintenance
+     - Portfolio and risk dashboards
+3. Example end‑to‑end flows:
+   - Capital request → approval → allocation → asset registration → depreciation.
+   - Capital pool → investment opportunity → deployment plan → portfolio tracking.
+   - Asset performance and risk exposure impacting portfolio/OKR view.
+
+Ensure the Phase 3 code extends the existing system cleanly, leveraging existing authentication, financial, and project data models without breaking prior phases.[1]

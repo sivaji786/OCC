@@ -1,0 +1,293 @@
+This prompt defines Phase 8 as a unified reporting and analytics layer on top of all earlier phases (projects, finance, capital, partnerships, execution, HCM, and GRC).
+
+***
+
+## AI CODE GENERATION PROMPT (PHASE 8 – REPORTING & ANALYTICS ENGINE)
+
+You are an expert full‑stack engineer extending the **“Strategic Command System”** with:
+
+- Existing modules: Strategic Projects, Financial OCC, Capital & Investment, Partnerships, Execution & Operations, Human Capital, GRC (Phases 1–7)  
+- Tech stack: Vite + React (latest) + Tailwind CSS | PHP CodeIgniter 4 REST APIs | JWT/RBAC  
+
+**PHASE 8**: Add a **Reporting & Analytics Engine** providing self-service BI, executive reporting, and advanced analytics across all modules.
+
+***
+
+## 1. Architecture & Navigation
+
+Add a new main menu: **Reporting & Analytics**
+
+- Business Intelligence
+- Executive Reporting
+- Operational Reports
+- Analytics & Insights
+
+Architecturally:
+
+- Introduce a **Reporting API layer** that aggregates from transactional modules into:
+  - Materialized views / summary tables.
+  - Pre-aggregated KPIs per domain (Projects, Finance, Capital, HCM, GRC, etc.).
+- Keep reporting read‑only and optimized for queries (no business transactions here).
+
+***
+
+## 2. Business Intelligence Platform
+
+### 2.1 Data Model (Reporting Layer)
+
+Create a reporting schema with denormalized fact and dimension tables, for example:
+
+- **Dimensions**
+  - DimDate (date_key, day, month, quarter, year, etc.)
+  - DimProject (project_id, name, sponsor, type, sector, status)
+  - DimDepartment (department_id, name, BU, cost_center_id)
+  - DimEmployee (employee_id, name, role, grade, department)
+  - DimVendor (vendor_id, name, category, geography)
+  - DimCustomer (customer_id, name, segment, geography)
+  - DimPartner (partner_id, type, tier)
+  - DimRisk (risk_id, category, owner, severity)
+
+- **Fact Tables (examples)**
+  - FactFinancials (date_key, cost_center_id, account_id, amount, type: revenue/cost, project_id, customer_id)
+  - FactProjects (date_key, project_id, progress_pct, budget, actual_cost, risk_score, health_status)
+  - FactTimesheets (date_key, employee_id, project_id, hours_logged, billable_flag)
+  - FactInvestments (date_key, investment_id, invested_amount, ebitda, np, cash_flow)
+  - FactHCM (date_key, department_id, headcount, attrition, overtime_hours)
+  - FactRisks (date_key, risk_id, risk_score, residual_risk_score, mitigation_status)
+  - FactKPIValues (date_key, kpi_code, dimension_refs (JSON), actual_value, target_value)
+
+### 2.2 Self-Service Reporting
+
+Implement:
+
+- A **generic query API** that supports:
+  - Selecting dimensions and measures.
+  - Filtering by common attributes (date ranges, department, project, etc.).
+  - Grouping/aggregation (SUM, AVG, COUNT, MIN, MAX).
+- Pre-built KPI templates:
+  - Project health KPIs.
+  - Financial KPIs (revenue, margin, cash).
+  - HCM KPIs (headcount, utilization, attrition).
+  - Risk/compliance KPIs.
+
+Allow non-technical users to:
+
+- Build reports through a **drag-and-drop style UI** (front-end only; backend just exposes flexible query endpoints).
+- Save report definitions (JSON) and share them.
+
+**Entities for self-service:**
+
+- ReportDefinitions (id, name, owner_id, config_json, visibility: private/shared/global)
+- ReportSchedules (id, report_id, cron_expression/periodicity, output_format, recipients)
+
+### 2.3 Report Scheduling & Distribution
+
+APIs:
+
+- Create/update/delete report schedules.
+- Generate report snapshots on schedule (e.g., cron‑driven in backend).
+- Support formats: HTML, PDF, CSV/Excel for export.
+- Distribution:
+  - Email with attachment or link.
+  - In‑app notification with link.
+
+### 2.4 Data Visualization Library
+
+- Expose **standardized chart-ready endpoints** returning data series for:
+  - Line, bar, stacked bar, pie/donut, heatmaps, gauge/RAG indicators.
+- Frontend:
+  - Use a chart library compatible with React.
+  - Wrap common visualization types into reusable components (KPI Card, Trend Chart, Heatmap, Funnel, Gauge).
+
+***
+
+## 3. Executive Reporting Suite
+
+### 3.1 Board Reports
+
+Create backend endpoints that assemble pre-defined **Board-level report bundles**:
+
+- **Strategic Overview**
+  - OKRs and key strategic KPIs, pulled from OKR/Performance modules and KPI tables.
+- **Financial Performance Summary**
+  - Revenue, cost, margin, cash position, key ratios (from Financial OCC).
+- **Major Initiatives Status**
+  - Top N projects and capital initiatives by value, status, risk, delay.
+- **Risk Dashboard**
+  - Top enterprise risks, heatmap, mitigation status (from Risk & GRC).
+- **Investment Portfolio Performance**
+  - Portfolio returns, allocation, realized vs unrealized gains (from Capital & Investment).
+
+Each board report should have:
+
+- API returning a structured JSON model for rendering multi-section reports.
+- Option to render to PDF server‑side (or front-end trigger with print‑friendly layout).
+
+Frontend:
+
+- “Board Pack” page with:
+  - Filters (period, portfolio, geography).
+  - Single-click export (PDF/PowerPoint-ready print style).
+
+### 3.2 Director Reports
+
+Pre-defined templates per department/functional area:
+
+- **Departmental Performance**
+  - KPIs for that department: output, quality, cost, headcount, utilization.
+- **Budget vs Actual Analysis**
+  - Budget vs actual by account, project, and cost center.
+- **Operational Metrics**
+  - SLA adherence, cycle times, throughput (from Execution & Operations).
+- **Team Performance**
+  - Team-level OKRs, performance ratings, training/compliance completion.
+- **Project Portfolio Status**
+  - Portfolio view filtered by department, showing timelines, risks, and benefits realization.
+
+APIs:
+
+- Endpoints that accept **department_id, period, levelOfDetail** and return all sections needed.
+
+Frontend:
+
+- Director Reports center:
+  - Template list.
+  - Quick filter (department, BU, date range).
+  - Export to PDF/Excel.
+
+### 3.3 Management Reports
+
+More detailed operational and financial reports:
+
+- **Detailed Operational Reports**
+  - SOP execution, workflow throughput, incident statistics.
+- **Financial Statements**
+  - P&L, Balance Sheet, Cash Flow (built from FactFinancials and GL).
+- **Project-level Reports**
+  - Individual project performance (scope, schedule, cost, quality, risk).
+- **Resource Utilization**
+  - Utilization by employee, role, department, and project.
+- **Customer/Partner Reports**
+  - Revenue, profitability, satisfaction / performance scores.
+
+APIs:
+
+- Dedicated endpoints per report family (e.g., `/reports/financial/pnl`, `/reports/operations/capacity`, `/reports/projects/summary`).
+- Parameters: period, entity ids, currency, consolidation options.
+
+Frontend:
+
+- Management Reports workspace with:
+  - Tree of report categories.
+  - Parameter panels for each report.
+  - Table + chart visualizations.
+
+***
+
+## 4. Analytics & Insights
+
+### 4.1 Predictive Analytics
+
+Design APIs (back-end) for:
+
+- Forecasting:
+  - Revenue, demand, headcount, capacity, risk events probability.
+- Influencing modules:
+  - Project delay predictions, attrition risk (from HCM), cash flow forecasts.
+
+Structure:
+
+- PredictiveModels (id, name, type, input_schema, output_schema, status).
+- PredictiveRuns (id, model_id, run_time, parameters, results_summary).
+
+Implement placeholder services ready to plug into ML models later; currently they can use simple statistical logic or mocked outputs, but keep interfaces stable.
+
+### 4.2 Trend Analysis
+
+APIs for:
+
+- KPI trends over time (any KPI in FactKPIValues).
+- Comparative trends (by department, geography, portfolio).
+- Visualizations: trend lines, moving averages, year‑over‑year comparisons.
+
+### 4.3 Benchmarking
+
+Support:
+
+- Internal benchmarking:
+  - Compare departments, teams, projects (e.g., cost per unit, cycle time, risk score).
+- External/target benchmarks:
+  - Benchmarks table with industry reference values.
+  - APIs to compute deviations from benchmarks.
+
+Entities:
+
+- Benchmarks (id, kpi_code, segment (industry, size), benchmark_value, source).
+
+### 4.4 What-if Scenarios
+
+Scenario engine:
+
+- ScenarioDefinitions (id, name, domain: Financial, Capacity, Project, Risk).
+- ScenarioAssumptions (JSON) for changing variables:
+  - Example: revenue growth rate, headcount changes, project delays, risk probability shifts.
+- ScenarioResults: aggregated outputs (e.g., new P&L, utilization, risk exposure).
+
+APIs:
+
+- Run scenario with assumptions and return results.
+- Compare base vs scenario (delta tables and charts).
+
+### 4.5 Performance Attribution
+
+Capabilities:
+
+- Attribute performance to drivers:
+  - Revenue by customer/segment/product.
+  - Project success factors (team, scope, risk, vendor performance).
+  - Cost changes (price vs volume vs mix).
+- Provide breakdown views showing contribution of each driver to total variance.
+
+Entities:
+
+- AttributionModels (id, name, domain, method).
+- AttributionResults (id, model_id, period, driver, contribution_value, contribution_pct).
+
+***
+
+## 5. Security, Governance & Performance
+
+- Enforce **row-level and domain-level access**:
+  - Executives can see global data.
+  - Directors: their departments.
+  - Managers: their teams/projects.
+- Ensure complex reporting queries are optimized via:
+  - Indices on reporting tables.
+  - Materialized summaries for heavy reports.
+- Provide audit logs for scheduled report generation and distribution.
+
+***
+
+## 6. Deliverables
+
+Backend (CodeIgniter 4):
+
+1. Reporting schema migrations (dimensions, facts, KPI values).  
+2. Aggregation jobs/services to sync from transactional DB to reporting schema.  
+3. APIs for:
+   - Self-service querying, saved reports, scheduling & distribution.
+   - Board/Director/Management predefined reports.
+   - Analytics & Insights (predictive, trends, benchmarking, what‑if, attribution).  
+
+Frontend (Vite + React + Tailwind):
+
+1. Reporting & Analytics main workspace with:
+   - KPI tiles, global filters (date, department, portfolio).
+2. Self-service report builder:
+   - Choose data domain, dimensions, measures, filters, chart type.
+3. Executive Reporting suite:
+   - Board Pack, Director reports, Management reports, export options.
+4. Analytics hub:
+   - Trend explorer, scenario simulator, benchmarking view, attribution explorer.
+
+Code should follow the same patterns, naming conventions, and UI design used in Phases 1–7 to keep the platform cohesive and extensible.

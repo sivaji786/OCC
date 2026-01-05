@@ -1,0 +1,256 @@
+**AI CODE GENERATION PROMPT (PHASE 10 – DATA HUB – FINAL PHASE)**
+
+You are an expert full-stack engineer completing the **"Strategic Command System"** with:
+
+- **Existing modules**: All 9 phases (Strategic, Financial, Capital, Partnership, Execution, HCM, GRC, Reporting, Admin)
+- **Tech stack**: Vite + React (latest) + Tailwind CSS | PHP CodeIgniter 4 REST APIs | JWT/RBAC
+
+**PHASE 10**: Build the **Data Hub** as the foundational **Master Data Management (MDM)** layer that ensures data consistency across ALL previous modules.
+
+***
+
+## 🎯 **CRITICAL IMPORTANCE**
+This is the **foundation** that must exist BEFORE all other modules. Phase 10 creates the single source of truth for:
+- Customer → Revenue (Phase 2), Projects (Phase 1), Stakeholders (Phase 4)
+- Vendor → Procurement (Phase 5), Partners (Phase 4), Financials (Phase 2)  
+- Employee → HCM (Phase 6), Tasks (Phase 5), Cost Centers (Phase 2)
+- Chart of Accounts → Financial OCC (Phase 2), Reporting (Phase 8)
+- Product Catalog → Inventory (Phase 5), Revenue (Phase 2)
+
+***
+
+## 1. Navigation & Architecture
+
+Add new main menu: **Data Hub** (Data Steward + Admin roles only)
+
+```
+├── Master Data Dashboard
+├── Customer Master
+├── Vendor Master  
+├── Product Catalog
+├── Employee Master
+├── Chart of Accounts
+└── Data Quality
+```
+
+**Architecture**: 
+- **Single Source of Truth** - All modules reference Data Hub IDs
+- **Data Governance** - Workflow approval for master data changes
+- **Data Quality Rules** - Validation, deduplication, standardization
+
+***
+
+## 2. Master Data Entities
+
+### 2.1 Customer Master Data
+```sql
+Customers
+├── id, customer_code, name, legal_name, customer_type (Corporate, Individual, Government)
+├── industry, segment, geography, tier (A/B/C), credit_limit, credit_terms_days
+├── primary_contact_id, billing_address_id, shipping_address_id
+├── status (Active, Inactive, Blacklisted), data_quality_score
+├── created_at, last_verified, verified_by
+
+CustomerContacts
+├── id, customer_id, contact_name, role, email, phone, is_primary
+├── status, last_interaction_date
+
+CustomerAddresses
+├── id, customer_id, address_type (Billing, Shipping, Legal), address_line1, city, state, country, pincode
+```
+
+### 2.2 Vendor Master Data  
+```sql
+Vendors
+├── id, vendor_code, name, legal_name, vendor_type (Service, Product, Strategic)
+├── category, geography, tier (Tier1/Tier2/Tier3), payment_terms_days
+├── primary_contact_id, bank_details_id, tax_id, gstin
+├── license_expiry_date, compliance_status, performance_score
+├── status, data_quality_score
+
+VendorLicenses
+├── id, vendor_id, license_type, license_number, issue_date, expiry_date, status
+```
+
+### 2.3 Product/Service Catalog
+```sql
+ProductsServices
+├── id, product_code, name, category, sub_category, unit_of_measure
+├── type (Product, Service, Bundle), lifecycle_status (Active, Discontinued, Planned)
+├── standard_cost, list_price, margin_target
+├── product_manager_id, technical_specs (JSON)
+
+ProductAttributes
+├── id, product_id, attribute_name, attribute_value
+```
+
+### 2.4 Employee Master Data (extends Phase 6)
+```sql
+EmployeesMaster (denormalized golden record)
+├── id, employee_code, canonical_name, preferred_name
+├── current_position_id, current_department_id, employment_status
+├── skills_summary (JSON), certifications (JSON), cost_center_assignment
+├── master_status (Golden, Duplicate, Merged), data_quality_score
+```
+
+### 2.5 Chart of Accounts (extends Phase 2 FMS)
+```sql
+ChartOfAccounts
+├── id, account_code, name, account_type (Asset, Liability, Equity, Revenue, Expense)
+├── category (CurrentAsset, FixedAsset, OperatingRevenue, COGS, SG&A)
+├── parent_account_id, is_active, gl_posting_allowed
+├── standard_balance_type (Debit, Credit), segment_values (JSON)
+```
+
+***
+
+## 3. Data Governance & Quality Management
+
+### 3.1 Data Model
+```sql
+DataStewards
+├── id, user_id, domain (Customer, Vendor, Product, Employee, Finance), authority_level
+
+MasterDataChanges
+├── id, entity_type, entity_id, change_type (Create, Update, Merge, Deprecate)
+├── old_values (JSON), new_values (JSON), changed_by, status (Pending, Approved, Rejected)
+├── reason, impact_analysis, approved_by, approved_at
+
+DataQualityRules
+├── id, domain, rule_name, rule_type (Completeness, Accuracy, Consistency, Timeliness)
+├── rule_logic (JSON), threshold_pct, alert_recipients
+
+DataQualityScores
+├── id, entity_type, entity_id, score (0-100), issues_count, last_checked
+```
+
+### 3.2 Features & APIs
+```
+# Master Data CRUD with Governance
+POST /api/master/{domain}/create-pending  # Creates in PENDING status
+POST /api/master/{domain}/{id}/approve   # Data Steward approval
+GET  /api/master/{domain}/pending-changes
+
+# Data Quality Monitoring
+GET  /api/data-quality/dashboard        # Quality scores by domain
+POST /api/data-quality/rules/{id}/run   # Execute validation rules
+GET  /api/data-quality/issues?domain=Customer&severity=High
+
+# Golden Record Management
+POST /api/master/merge/{domain}          # Merge duplicates
+GET  /api/master/{domain}/{id}/lineage  # Usage across system
+```
+
+***
+
+## 4. Cross-Module Integration APIs
+
+**All modules reference Data Hub IDs** (not duplicate local data):
+
+```sql
+# Phase 1 Projects
+Projects.customer_id → DataHub.Customers.id
+Projects.vendor_id → DataHub.Vendors.id  
+
+# Phase 2 Financials  
+JournalLines.customer_id → DataHub.Customers.id
+JournalLines.account_id → DataHub.ChartOfAccounts.id
+
+# Phase 5 Procurement  
+PurchaseOrders.vendor_id → DataHub.Vendors.id
+InventoryItems.product_id → DataHub.ProductsServices.id
+
+# Phase 6 HCM
+Employees.cost_center_id → DataHub.ChartOfAccounts.id (allocation accounts)
+```
+
+**Synchronization APIs**:
+```
+# Read-only reference endpoints for other modules
+GET  /api/datahub/customers/{id}        # Complete customer profile
+GET  /api/datahub/vendors/{id}/summary  # Vendor summary for dropdowns
+GET  /api/datahub/products/search?q=widget # Product autocomplete
+
+# Bulk sync endpoints (scheduled)
+POST /api/datahub/sync-customers-from-projects  # Pull customer names from projects into master
+```
+
+***
+
+## 5. Data Hub Dashboard
+
+**Key Metrics & Visualizations**:
+```
+Data Quality Dashboard:
+├── Quality Scores: Customer 92%, Vendor 87%, Product 95%, Employee 89%
+├── Pending Changes: 23 Customer, 8 Vendor, 2 COA updates
+├── Duplicate Records: 15 Customers, 3 Vendors flagged
+├── Recent Approvals: Last 30 days activity
+├── Data Lineage: Top referenced master records across modules
+```
+
+**Data Quality Rules Engine**:
+```
+1. Completeness: Required fields populated (>95%)
+2. Accuracy: Valid formats, ranges, business rules  
+3. Consistency: Same customer ID referenced consistently
+4. Timeliness: Records updated within SLA (90 days)
+5. Uniqueness: No duplicates above confidence threshold
+```
+
+***
+
+## 6. Deliverables
+
+**Backend (CodeIgniter 4)**:
+```
+1. Data Hub schema migrations: Customers, Vendors, Products, EmployeesMaster, ChartOfAccounts
+2. Data governance engine: Change approval workflows, data steward assignments
+3. Data quality rules engine: Completeness, accuracy, consistency validation
+4. Reference APIs: Optimized lookups for all modules (autocomplete, summaries)
+5. Sync services: Periodic sync from transactional modules to master data
+6. Data lineage tracking: Where each master record is referenced
+```
+
+**Frontend (React + Tailwind)**:
+```
+1. Data Hub Dashboard: Quality scores, pending changes, lineage visualization
+2. Master Data Workspaces: Customer, Vendor, Product, Employee, COA management
+3. Data Quality Center: Rule configuration, issue tracking, remediation workflows
+4. Master Data Approval Center: Pending changes review/approval
+5. Data Lineage Explorer: Visual dependency graphs across modules
+6. Bulk Operations: Import, deduplication, standardization wizards
+```
+
+**Sample End-to-End Flows**:
+```
+1. New Customer in Project (Phase 1) → Data Hub Customer Creation (Pending) → Steward Approval → Golden Record → Referenced everywhere
+2. Vendor Performance Update (Phase 5) → Master Vendor Record Update → Approval → All PO/Contracts Updated
+3. New GL Account Needed → COA Request → Finance Steward Approval → Available in All Financial Modules
+4. Data Quality Alert → Automated Assignment → Remediation → Quality Score Improvement
+```
+
+**RETROFIT Previous Phases**:
+```
+Update ALL previous modules to reference Data Hub IDs instead of local tables:
+- Replace local customer_name → customer_id (DataHub.Customers.id)
+- Replace local vendor_name → vendor_id (DataHub.Vendors.id)  
+- Replace local employee_name → employee_id (DataHub.EmployeesMaster.id)
+- Replace local account_name → account_id (DataHub.ChartOfAccounts.id)
+```
+
+***
+
+## 🎖️ **PHASE 10 COMPLETES THE ENTERPRISE PLATFORM**
+
+The **Strategic Command System** now provides:
+```
+✅ Phase 1-3: STRATEGY → PLANNING → INVESTMENT  
+✅ Phase 4-5: PARTNERS → EXECUTION → OPERATIONS
+✅ Phase 6-7: PEOPLE → GOVERNANCE → RISK → COMPLIANCE
+✅ Phase 8: REPORTING → ANALYTICS → INSIGHTS
+✅ Phase 9: ADMIN → DOCS → COLLABORATION
+✅ Phase 10: DATA FOUNDATION → SINGLE SOURCE OF TRUTH
+```
+
+**Production-ready enterprise platform** with end-to-end coverage from strategy through execution with enterprise-grade data governance.

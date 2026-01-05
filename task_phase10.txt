@@ -1,0 +1,23 @@
+# Task List - Phase 10: Data Hub (MDM)
+
+- [ ] Database Setup
+    - [ ] Create MDM tables (`customers`, `vendors`, `products`)
+    - [ ] Create `data_quality_rules` and `scores` tables
+    - [ ] Create `master_data_changes` table
+
+- [ ] Backend Implementation
+    - [ ] Implement `MasterDataService` (CRUD, Sync)
+    - [ ] Create `DataGovernance` Controller
+    - [ ] Implement `DataQuality` Engine
+    - [ ] Implement `Lineage` Tracking
+
+- [ ] Frontend Implementation
+    - [ ] Create `DataHubDashboard`
+    - [ ] Build `MasterDataEditors` (Customer/Vendor/Product)
+    - [ ] Implement `QualityCenter` View
+    - [ ] Create `StewardshipApproval` UI
+
+- [ ] Integration & Testing
+    - [ ] Refactor previous modules to use MDM IDs
+    - [ ] Verify Sync from Transactional systems
+    - [ ] Test Data Quality Scoring logic

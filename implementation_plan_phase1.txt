@@ -1,0 +1,49 @@
+# Implementation Plan - Phase 1: Projects & Pipeline
+
+## Goal Description
+Build the core "Strategic Command System" including Projects Management (Execution & Pipeline) and basic Investment Initiatives. This sets up the foundational architecture (Auth, Dashboard, Master Data).
+
+## User Review Required
+- [ ] Confrim Project Status workflow (Not Started -> In Progress -> ...).
+- [ ] Review Scoring Models for Pipeline Opportunities.
+
+## Proposed Changes
+
+### Backend (CodeIgniter 4)
+#### [NEW] Database Migrations
+- `users`, `roles`, `permissions`: Auth foundation.
+- `projects`, `milestones`, `tasks`, `risks`, `issues`: Project management.
+- `opportunities`, `feasibility_studies`: Pipeline management.
+- `investment_initiatives`: Basic investment tracking.
+- `master_data`: Project types, sectors, scoring models.
+
+#### [NEW] Models
+- `ProjectModel`, `TaskModel`, `OpportunityModel`, `InvestmentModel`, `UserModel`.
+
+#### [NEW] Controllers & APIs
+- `Auth`: Login, Register.
+- `Projects`: key CRUD and KPI calculation.
+- `Pipeline`: Opportunity lifecycle and logic.
+- `Investments`: Basic initiative tracking.
+
+### Frontend (React)
+#### [NEW] Pages
+- `Dashboard`: High-level overview.
+- `ProjectList`, `ProjectDetail`: Core project management.
+- `PipelineBoard`: Kanban for opportunities.
+- `InvestmentList`: Tracking initiatives.
+- `AdminConsole`: Master data management.
+
+#### [NEW] Components
+- `KanbanBoard`: For Pipeline stages.
+- `ProjectCard`: Summary view.
+
+## Verification Plan
+### Automated Tests
+- Test Authentication flows.
+- Test Project creation and KPI rollup.
+
+### Manual Verification
+- Register a user and login.
+- Create a Project, add Tasks, check progress calc.
+- Move an Opportunity through Pipeline stages.

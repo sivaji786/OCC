@@ -1,0 +1,296 @@
+Use this as a **separate Phase 4 prompt** to extend the Strategic Command System with Partnership & Collaboration modules, building on Phases 1-3 (Strategic, Financial, Capital & Investment).
+
+***
+
+**AI CODE GENERATION PROMPT (PHASE 4 – PARTNERSHIP & COLLABORATION)**
+
+You are an expert full-stack engineer extending the **"Strategic Command System"** with:
+
+- **Existing modules**: Projects, Investments, Financial OCC (GL, Revenue, Cost), Capital Management, Asset Office
+- **Tech stack**: Vite + React (latest) + Tailwind CSS | PHP CodeIgniter 4 REST APIs | JWT/RBAC
+
+**PHASE 4**: Add **Partnership & Collaboration** modules that integrate with existing project, financial, and investment data.
+
+***
+
+## 1. Navigation & Architecture
+
+Add new main menu: **Partnership & Collaboration**
+- Partner Management
+- Partner Portal  
+- Stakeholder Management
+
+**Every new entity requires**:
+- DB migrations + Models
+- REST Controllers + Routes
+- Validation + RBAC
+- Integration hooks to Projects/Investments/Financials
+
+***
+
+## 2. Partner Management Module
+
+### 2.1 Data Model
+
+```sql
+-- Partner CRM Database
+Partners
+├── id, partner_code, name, type (Vendor, Strategic, JV, Alliance)
+├── industry, geography_focus, contact_person, email, phone
+├── tier (Tier1, Tier2, Tier3), relationship_status (Prospect, Active, Inactive)
+├── credit_rating, risk_score, performance_score
+
+PartnerContacts
+├── id, partner_id, contact_name, role, email, phone, is_primary
+
+PartnerDocuments
+├── id, partner_id, category (Agreement, SLA, NDA, Financial), file_path, version
+
+PartnershipAgreements
+├── id, partner_id, agreement_number, type (Vendor, JV, RevenueShare, Strategic)
+├── start_date, end_date, total_value, currency
+├── status (Draft, Active, Expired, Terminated)
+├── revenue_share_pct, profit_share_pct, governance_terms (JSON)
+
+JVProjects (extends existing Projects)
+├── id, project_id, partner_id, jv_type (Equity, Contractual), ownership_pct
+├── governance_structure, reporting_frequency, board_seats
+
+PartnerPerformanceMetrics
+├── id, partner_id, period (YYYY-MM), metric_type (Delivery, Quality, Finance)
+├── target_value, actual_value, score (0-100), comments
+
+PartnerCommunications
+├── id, partner_id, project_id?, type (General, Project), channel (Chat, Email)
+├── message, sent_by, sent_at, is_read
+```
+
+### 2.2 Features & APIs
+
+**Partner Relationship Database (CRM)**
+```
+POST /api/partners           # Create partner profile
+GET  /api/partners           # List with filters (tier, industry, status)
+GET  /api/partners/{id}      # Partner detail + scorecards
+PUT  /api/partners/{id}/score # Update performance metrics
+```
+
+**Partnership Agreement Tracking**
+```
+POST /api/agreements         # New agreement (auto-generates journal entries)
+GET  /api/partners/{id}/agreements
+POST /api/agreements/{id}/share-calc # Revenue/profit sharing calc
+```
+
+**Joint Venture Management**
+```
+GET  /api/projects?jv=true   # List JV projects
+POST /api/jv/{project_id}/reporting # Generate JV reports
+```
+
+**Partner Performance Scorecards**
+```
+POST /api/partners/{id}/scorecard  # Multi-metric scoring
+GET  /api/partners/{id}/scorecards # Historical trend
+```
+
+**Revenue/Profit Sharing Calculations**
+```
+POST /api/calculations/sharing
+# Input: { agreement_id, period, total_revenue, total_profit }
+# Returns: { partner_share, our_share, gl_entries }
+```
+
+### 2.3 Frontend Screens
+
+```
+Partner Dashboard
+├── Partner List (cards/grid): tier badges, performance RAG, revenue share
+├── Partner Detail Tabs:
+│   ├── Profile + Contacts
+│   ├── Agreements + SLAs
+│   ├── Performance Scorecards (charts)
+│   ├── JV Projects
+│   └── Communication History
+├── Revenue Sharing Calculator
+└── Partner Performance Trends
+```
+
+***
+
+## 3. Partner Communication Hub
+
+### 3.1 Data Model
+
+```sql
+PartnerChatRooms
+├── id, partner_id, project_id?, name, type (General, Project)
+├── created_at, last_activity
+
+ChatMessages
+├── id, chat_room_id, sender_id (internal/partner), message, attachments
+├── sent_at, is_read_at
+
+ChatParticipants
+├── id, chat_room_id, user_id, role (Admin, Member)
+```
+
+### 3.2 Real-time Features
+
+**Backend APIs**:
+```
+GET  /api/chat/rooms           # User-accessible rooms
+GET  /api/chat/{room_id}/messages?since={timestamp}
+POST /api/chat/{room_id}/messages
+WS:  /ws/chat                  # WebSocket for real-time
+```
+
+**Frontend**:
+```
+Chat Hub Sidebar:
+├── Room list (unread counts)
+├── Active chat window
+├── @mentions + file sharing
+├── Partner portal access toggle
+```
+
+***
+
+## 4. Partner Portal Access
+
+### 4.1 Features
+
+**Portal Role**: `PartnerUser` (separate from internal RBAC)
+```
+PartnerPortalAccess
+├── id, partner_id, user_email, portal_access_token
+├── access_level (ViewOnly, EditOwnData, Full)
+├── expires_at
+```
+
+**Portal Endpoints** (Partner-only):
+```
+GET  /api/partner/dashboard      # Partner-specific KPIs
+GET  /api/partner/projects       # Their JV projects
+GET  /api/partner/invoices       # Invoices payable to them
+GET  /api/partner/comms          # Chat access
+```
+
+**Portal UI**: Simplified React app with:
+- Branded partner login
+- Limited navigation (Dashboard, Projects, Invoices, Chat)
+- White-label Tailwind theme
+
+***
+
+## 5. Stakeholder Management
+
+### 5.1 Data Model
+
+```sql
+Stakeholders
+├── id, name, email, phone
+├── stakeholder_type (Internal, Client, Regulator, Vendor, Community)
+├── organization (client/vendor name)
+├── project_id?, investment_id?
+├── power_score (1-5), interest_score (1-5), influence_score (computed)
+├── priority (High, Medium, Low)  # power x interest matrix
+├── concerns, expectations, engagement_plan
+
+StakeholderCommunications
+├── id, stakeholder_id, type (Meeting, Email, Call), date, notes
+├── next_action, owner_id
+
+StakeholderEngagementMatrix
+├── id, project_id?, period
+├── power_interest_chart_data (JSON for RAG quadrants)
+```
+
+### 5.2 Features & APIs
+
+**Stakeholder Mapping**:
+```
+POST /api/stakeholders          # Create + auto-compute priority
+GET  /api/projects/{id}/stakeholders
+PUT  /api/stakeholders/{id}/matrix # Update power/interest scores
+```
+
+**Analysis & Prioritization**:
+```
+GET  /api/stakeholders/matrix?project_id={id}
+# Returns: { high_power_high_interest: [...], low_power_low_interest: [...] }
+```
+
+**Engagement Tracking**:
+```
+POST /api/stakeholders/{id}/engagement
+GET  /api/stakeholders/{id}/history
+```
+
+### 5.3 Frontend Screens
+
+```
+Stakeholder Dashboard
+├── Power-Interest Matrix (4-quadrant chart)
+│   HighPower-HighInterest  → Manage Closely
+│   HighPower-LowInterest   → Keep Satisfied  
+│   LowPower-HighInterest   → Keep Informed
+│   LowPower-LowInterest    → Monitor
+├── Stakeholder List + Filters
+├── Individual Stakeholder Profile
+│   ├── Details + Priority
+│   ├── Engagement History
+│   └── Communication Log
+└── Project-level Stakeholder Summary
+```
+
+***
+
+## 6. Key Integrations
+
+**Link to Existing Modules**:
+```
+Projects → Stakeholders → JV Partners
+Investments → Partners → Revenue Sharing → GL Journals
+Partner Performance → Project KPIs → Financial Dashboards
+Stakeholders → Capital Requests (for client/regulatory approvals)
+Partner Portal → Revenue Invoices (from Phase 2)
+```
+
+**Cross-module APIs**:
+```
+POST /api/partners/{id}/link-project/{project_id}
+POST /api/projects/{id}/calculate-partner-share
+GET  /api/stakeholders/project-summary/{project_id}
+```
+
+***
+
+## 7. Deliverables
+
+**Backend (CodeIgniter 4)**:
+1. Migrations + Models for all entities
+2. REST controllers + partner portal endpoints
+3. WebSocket chat controller (basic)
+4. Service layer: sharing calculations, stakeholder matrix, performance scoring
+5. Integration hooks to existing modules
+
+**Frontend (React + Tailwind)**:
+1. Partner management CRUD screens
+2. Chat hub interface
+3. Partner portal (separate login flow)
+4. Stakeholder power-interest matrix visualization
+5. Integration: deep-links from Projects → Partners → Stakeholders
+
+**Sample Flows**:
+```
+1. New Partner → Agreement → JV Project → Revenue Share → GL Posting
+2. Project → Stakeholder Mapping → Engagement Tracking
+3. Partner Portal: Login → View Invoices → Chat with Account Manager
+```
+
+**Code Standards**: Match Phases 1-3 naming, patterns, validation, error handling, and Tailwind design system.
+
+***
+
+This completes the full enterprise command suite. Phase 4 adds collaborative capabilities while deeply integrating with strategic, financial, and capital modules for end-to-end business visibility.

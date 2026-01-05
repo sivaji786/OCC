@@ -1,0 +1,25 @@
+# Task List - Phase 1: Projects & Pipeline
+
+- [ ] Database Setup
+    - [ ] Create `users` and RBAC tables
+    - [ ] Create `projects`, `tasks`, `milestones` tables
+    - [ ] Create `opportunities` and `scoring` tables
+    - [ ] Create `investments` table
+
+- [ ] Backend Implementation
+    - [ ] Implement `Auth` Controller (JWT)
+    - [ ] Implement `Projects` Controller
+    - [ ] Implement `Pipeline` Controller (Scoring)
+    - [ ] Implement `Investments` Controller
+
+- [ ] Frontend Implementation
+    - [ ] Setup Vite + React + Tailwind
+    - [ ] Create `Auth` Pages (Login)
+    - [ ] Build `Dashboard` Layout
+    - [ ] Implement `ProjectList` & `ProjectDetail`
+    - [ ] Build `PipelineBoard` (Kanban)
+    - [ ] Create `InvestmentList`
+
+- [ ] Integration & Testing
+    - [ ] Verify Auth protection on routes
+    - [ ] Test Project KPI calculations

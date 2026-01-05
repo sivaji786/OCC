@@ -1,0 +1,47 @@
+# Implementation Plan - Phase 3: Capital & Investment
+
+## Goal Description
+Implement the Capital & Investment layer, including Capital Request workflows, Ready-to-Invest Pool management, and the Asset Control Office.
+
+## User Review Required
+- [ ] Confirm Capital Approval Matrix.
+- [ ] Define Asset Depreciation methods to be supported.
+
+## Proposed Changes
+
+### Backend (CodeIgniter 4)
+#### [NEW] Database Migrations
+- `capital_requests`: CAPEX/OPEX requests.
+- `capital_pools`: Available funds.
+- `investment_mandates`: Criteria for investing.
+- `assets`: Physical and Intangible asset register.
+- `portfolios`: Grouping of assets/investments.
+
+#### [NEW] Models
+- `CapitalRequestModel`, `poolModel`, `AssetModel`, `PortfolioModel`.
+
+#### [NEW] Controllers & APIs
+- `CapitalManagement`: Requests and Allocations.
+- `PoolManagement`: Fund tracking.
+- `AssetControl`: Lifecycle and Depreciation.
+
+### Frontend (React)
+#### [NEW] Pages
+- `CapitalDashboard`: Request status and Pool availability.
+- `AssetRegister`: List of all assets.
+- `PortfolioManager`: Investment portfolio tracking.
+- `DealFlowBoard`: Investment opportunity tracking.
+
+#### [NEW] Components
+- `AllocationChart`: Pool usage visualization.
+- `AssetLifecycleTimeline`: Event history.
+
+## Verification Plan
+### Automated Tests
+- Test Capital Allocation logic (checking pool balance).
+- Test Depreciation calculation (Straight Line).
+
+### Manual Verification
+- Submit a Capital Request and approve it.
+- Deploy capital from a Pool to an Asset.
+- Register an Asset and run depreciation for a period.
