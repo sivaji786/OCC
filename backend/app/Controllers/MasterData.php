@@ -187,4 +187,112 @@ class MasterData extends ResourceController
         }
         return $this->failNotFound('Location not found');
     }
+
+    // Sectors
+    public function getSectors()
+    {
+        $model = new \App\Models\SectorModel();
+        return $this->respond($model->findAll());
+    }
+
+    public function createSector()
+    {
+        $model = new \App\Models\SectorModel();
+        $data = $this->request->getJSON(true);
+        if ($model->insert($data)) {
+            return $this->respondCreated(['message' => 'Sector created', 'id' => $model->getInsertID()]);
+        }
+        return $this->fail($model->errors());
+    }
+
+    public function updateSector($id)
+    {
+        $model = new \App\Models\SectorModel();
+        $data = $this->request->getJSON(true);
+        if ($model->update($id, $data)) {
+            return $this->respond(['message' => 'Sector updated']);
+        }
+        return $this->fail($model->errors());
+    }
+
+    public function deleteSector($id)
+    {
+        $model = new \App\Models\SectorModel();
+        if ($model->delete($id)) {
+            return $this->respondDeleted(['message' => 'Sector deleted']);
+        }
+        return $this->failNotFound('Sector not found');
+    }
+
+    // Risk Categories
+    public function getRiskCategories()
+    {
+        $model = new \App\Models\RiskCategoryModel();
+        return $this->respond($model->findAll());
+    }
+
+    public function createRiskCategory()
+    {
+        $model = new \App\Models\RiskCategoryModel();
+        $data = $this->request->getJSON(true);
+        if ($model->insert($data)) {
+            return $this->respondCreated(['message' => 'Risk Category created', 'id' => $model->getInsertID()]);
+        }
+        return $this->fail($model->errors());
+    }
+
+    public function updateRiskCategory($id)
+    {
+        $model = new \App\Models\RiskCategoryModel();
+        $data = $this->request->getJSON(true);
+        if ($model->update($id, $data)) {
+            return $this->respond(['message' => 'Risk Category updated']);
+        }
+        return $this->fail($model->errors());
+    }
+
+    public function deleteRiskCategory($id)
+    {
+        $model = new \App\Models\RiskCategoryModel();
+        if ($model->delete($id)) {
+            return $this->respondDeleted(['message' => 'Risk Category deleted']);
+        }
+        return $this->failNotFound('Risk Category not found');
+    }
+
+    // Currencies
+    public function getCurrencies()
+    {
+        $model = new \App\Models\CurrencyModel();
+        return $this->respond($model->findAll());
+    }
+
+    public function createCurrency()
+    {
+        $model = new \App\Models\CurrencyModel();
+        $data = $this->request->getJSON(true);
+        if ($model->insert($data)) {
+            return $this->respondCreated(['message' => 'Currency created', 'id' => $model->getInsertID()]);
+        }
+        return $this->fail($model->errors());
+    }
+
+    public function updateCurrency($id)
+    {
+        $model = new \App\Models\CurrencyModel();
+        $data = $this->request->getJSON(true);
+        if ($model->update($id, $data)) {
+            return $this->respond(['message' => 'Currency updated']);
+        }
+        return $this->fail($model->errors());
+    }
+
+    public function deleteCurrency($id)
+    {
+        $model = new \App\Models\CurrencyModel();
+        if ($model->delete($id)) {
+            return $this->respondDeleted(['message' => 'Currency deleted']);
+        }
+        return $this->failNotFound('Currency not found');
+    }
 }

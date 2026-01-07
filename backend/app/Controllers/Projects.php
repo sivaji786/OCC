@@ -14,7 +14,42 @@ class Projects extends ResourceController
 
     public function index()
     {
-        return $this->respond($this->model->findAll());
+        $page = $this->request->getVar('page') ?? 1;
+        $limit = $this->request->getVar('limit') ?? 10;
+        $search = $this->request->getVar('search');
+        $sortBy = $this->request->getVar('sort_by') ?? 'created_at';
+        $sortOrder = $this->request->getVar('sort_order') ?? 'DESC';
+
+        $model = $this->model;
+
+        if ($search) {
+            $model->groupStart()
+                ->like('name', $search)
+                ->orLike('description', $search)
+                ->orLike('code', $search)
+                ->groupEnd();
+        }
+
+        // Apply filters if passed
+        $status = $this->request->getVar('status');
+        if ($status) {
+            $model->where('status', $status);
+        }
+
+        $model->orderBy($sortBy, $sortOrder);
+
+        $data = $model->paginate($limit, 'default', $page);
+        $pager = $model->pager;
+
+        return $this->respond([
+            'data' => $data,
+            'pagination' => [
+                'current_page' => (int)$page,
+                'per_page' => (int)$limit,
+                'total_records' => $pager->getTotal('default'),
+                'total_pages' => $pager->getPageCount('default')
+            ]
+        ]);
     }
 
     public function show($id = null)

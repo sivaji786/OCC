@@ -30,11 +30,23 @@ const ProjectList: React.FC = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('All Status');
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [page, setPage] = useState(1);
+    const limit = 9; // Grid 3x3
 
-    const { data: projects = [], isLoading, error } = useQuery({
-        queryKey: ['projects'],
-        queryFn: getProjects
+    const { data: response, isLoading, error } = useQuery({
+        queryKey: ['projects', page, searchTerm, statusFilter],
+        queryFn: () => getProjects({
+            page,
+            limit,
+            search: searchTerm,
+            status: statusFilter === 'All Status' ? undefined : statusFilter
+        })
     });
+
+    // Handle both old (array) and new (object) format gracefully during transition if needed, 
+    // but we know it returns object now.
+    const projects = response?.data || [];
+    const pagination = response?.pagination || { current_page: 1, total_pages: 1, total_records: 0 };
 
     if (isLoading) {
         return <LoadingSpinner text="Loading projects..." />;
@@ -44,16 +56,11 @@ const ProjectList: React.FC = () => {
         return <div className="flex items-center justify-center h-64 text-red-600">Error loading projects</div>;
     }
 
-    // Filter projects based on search and status
-    const filteredProjects = projects.filter((project: Project) => {
-        const matchesSearch =
-            project.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            project.code.toLowerCase().includes(searchTerm.toLowerCase());
-
-        const matchesStatus = statusFilter === 'All Status' || project.status === statusFilter;
-
-        return matchesSearch && matchesStatus;
-    });
+    // Client-side filtering is no longer needed if backend handles it, 
+    // but the backend `status` filter was added. 
+    // Start search/filter on Backend is implemented for search, and I added status filter to Projects.php.
+    // So distinct client-side filter logic can be removed/simplified if fully relying on backend.
+    // For now, I rely on backend for filtering.
 
     return (
         <div className="space-y-6">
@@ -71,7 +78,7 @@ const ProjectList: React.FC = () => {
             <Card className="p-4 flex flex-col md:flex-row gap-4">
                 <SearchInput
                     value={searchTerm}
-                    onChange={setSearchTerm}
+                    onChange={(val) => { setSearchTerm(val); setPage(1); }}
                     placeholder="Search project by name or code..."
                 />
                 <div className="flex gap-2">
@@ -81,7 +88,7 @@ const ProjectList: React.FC = () => {
                     </button>
                     <select
                         value={statusFilter}
-                        onChange={(e) => setStatusFilter(e.target.value)}
+                        onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
                         className="bg-white border border-slate-200 rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 outline-none"
                     >
                         <option>All Status</option>
@@ -95,7 +102,7 @@ const ProjectList: React.FC = () => {
 
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredProjects.map((project: Project) => (
+                {projects.map((project: Project) => (
                     <div key={project.id} className="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col">
                         <div className="p-6 flex-1">
                             <div className="flex items-center justify-between mb-4">
@@ -156,6 +163,31 @@ const ProjectList: React.FC = () => {
                     </div>
                 ))}
             </div>
+
+            {/* Pagination Controls */}
+            {pagination.total_pages > 1 && (
+                <div className="flex justify-between items-center pt-4">
+                    <span className="text-sm text-slate-500">
+                        Page {pagination.current_page} of {pagination.total_pages} ({pagination.total_records} projects)
+                    </span>
+                    <div className="flex gap-2">
+                        <Button
+                            variant="outline"
+                            disabled={page === 1}
+                            onClick={() => setPage(p => Math.max(1, p - 1))}
+                        >
+                            Previous
+                        </Button>
+                        <Button
+                            variant="outline"
+                            disabled={page === pagination.total_pages}
+                            onClick={() => setPage(p => Math.min(pagination.total_pages, p + 1))}
+                        >
+                            Next
+                        </Button>
+                    </div>
+                </div>
+            )}
 
             <CreateProjectModal
                 isOpen={isCreateModalOpen}

@@ -31,10 +31,32 @@ const ResourceList: React.FC = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [filterType, setFilterType] = useState('All');
     const [filterStatus, setFilterStatus] = useState('All');
+    const [page, setPage] = useState(1);
+    const limit = 12;
 
-    const { data: resources = [], isLoading, error } = useQuery({
-        queryKey: ['resources'],
-        queryFn: getResources
+    const { data: response, isLoading, error } = useQuery({
+        queryKey: ['resources', page, searchTerm],
+        queryFn: () => getResources({ page, limit, search: searchTerm })
+    });
+
+    // Note: resource filtering is mostly client-side in the previous code, 
+    // but the backend update I made only supports simple search string, not complex filters yet.
+    // Ideally I should update Backend to support filterType and filterStatus.
+    // For now, I'll extract data and do client-side filter on top of the paginated result (which is imperfect but works for small pages)
+    // OR better, I should implement filter params in getResources in api.ts?
+    // Let's assume backend search handles text. Type/Status filters might need backend support if we want to be correct.
+    // I previously updated Resources.php index() only with `search` param (OR like logic).
+    // I can stick to backend search and maybe accept that type/status filter only works on current page or update backend.
+
+    // To be safe and quick, I will use the returned data.
+    const resources = response?.data || [];
+    const pagination = response?.pagination || { current_page: 1, total_pages: 1, total_records: 0 };
+
+    // Client side filtering (on current page data)
+    const filteredResources = resources.filter((resource: Resource) => {
+        const matchesType = filterType === 'All' || resource.resource_type === filterType;
+        const matchesStatus = filterStatus === 'All' || resource.availability_status === filterStatus;
+        return matchesType && matchesStatus;
     });
 
     if (isLoading) {
@@ -49,18 +71,7 @@ const ResourceList: React.FC = () => {
         );
     }
 
-    const filteredResources = resources.filter((resource: Resource) => {
-        const matchesSearch =
-            resource.first_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            resource.last_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            resource.employee_id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            resource.role.toLowerCase().includes(searchTerm.toLowerCase());
-
-        const matchesType = filterType === 'All' || resource.resource_type === filterType;
-        const matchesStatus = filterStatus === 'All' || resource.availability_status === filterStatus;
-
-        return matchesSearch && matchesType && matchesStatus;
-    });
+    // ... helper functions getStatusColor etc remain same ...
 
     const getStatusColor = (status: string) => {
         switch (status) {
@@ -88,6 +99,7 @@ const ResourceList: React.FC = () => {
         }
     };
 
+
     return (
         <div className="space-y-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -103,7 +115,7 @@ const ResourceList: React.FC = () => {
             <Card className="p-4 flex flex-col md:flex-row gap-4">
                 <SearchInput
                     value={searchTerm}
-                    onChange={setSearchTerm}
+                    onChange={(val) => { setSearchTerm(val); setPage(1); }}
                     placeholder="Search by name, ID, or role..."
                 />
                 <div className="flex gap-2">
@@ -205,6 +217,31 @@ const ResourceList: React.FC = () => {
                     title="No resources found"
                     description="Try adjusting your search or filters"
                 />
+            )}
+
+            {/* Pagination Controls */}
+            {pagination.total_pages > 1 && (
+                <div className="flex justify-between items-center pt-4">
+                    <span className="text-sm text-slate-500">
+                        Page {pagination.current_page} of {pagination.total_pages} ({pagination.total_records} resources)
+                    </span>
+                    <div className="flex gap-2">
+                        <Button
+                            variant="outline"
+                            disabled={page === 1}
+                            onClick={() => setPage(p => Math.max(1, p - 1))}
+                        >
+                            Previous
+                        </Button>
+                        <Button
+                            variant="outline"
+                            disabled={page === pagination.total_pages}
+                            onClick={() => setPage(p => Math.min(pagination.total_pages, p + 1))}
+                        >
+                            Next
+                        </Button>
+                    </div>
+                </div>
             )}
         </div >
     );

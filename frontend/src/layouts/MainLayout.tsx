@@ -10,12 +10,42 @@ import {
     LogOut,
     Menu,
     X,
-    Bell,
-    Search
+    Search,
+    DollarSign,
+    Activity,
+    Layers,
+    Box,
+    ChevronDown,
+    ChevronRight,
+    FileText,
+    Wrench,
+    ShieldAlert,
+    GitMerge,
+    Trello,
+    PieChart,
+    Database,
+    Handshake,
+    MessageSquare
 } from 'lucide-react';
+import NotificationBell from '../components/NotificationBell';
+
+
+interface SubMenuItem {
+    name: string;
+    href: string;
+    icon: any;
+}
+
+interface MenuItem {
+    name: string;
+    href?: string;
+    icon: any;
+    subItems?: SubMenuItem[];
+}
 
 const MainLayout: React.FC = () => {
     const [sidebarOpen, setSidebarOpen] = useState(true);
+    const [expandedMenus, setExpandedMenus] = useState<string[]>(['Strategy & Execution', 'Capital Management']);
     const location = useLocation();
     const navigate = useNavigate();
 
@@ -25,17 +55,99 @@ const MainLayout: React.FC = () => {
         navigate('/login');
     };
 
-    const navigation = [
+    const toggleMenu = (menuName: string) => {
+        setExpandedMenus(prev =>
+            prev.includes(menuName)
+                ? prev.filter(m => m !== menuName)
+                : [...prev, menuName]
+        );
+    };
+
+    const navigation: MenuItem[] = [
         { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-        { name: 'Projects', href: '/projects', icon: Briefcase },
-        { name: 'Pipeline', href: '/pipeline', icon: Target },
-        { name: 'Investments', href: '/investments', icon: TrendingUp },
-        { name: 'Resource Pool', href: '/resources', icon: Users },
+        {
+            name: 'Strategy & Execution',
+            icon: Target,
+            subItems: [
+                { name: 'Projects', href: '/projects', icon: Briefcase },
+                { name: 'Pipeline', href: '/pipeline', icon: Target },
+                { name: 'Investments', href: '/investments', icon: TrendingUp },
+            ]
+        },
+        {
+            name: 'Capital Management',
+            icon: DollarSign,
+            subItems: [
+                { name: 'Capital Requests', href: '/capital/requests', icon: FileText },
+                { name: 'Capital Pools', href: '/pools', icon: Layers },
+                { name: 'Mandates', href: '/pools/mandates', icon: Target },
+                { name: 'Deal Flow', href: '/deal-flow', icon: Trello },
+                { name: 'Deployment', href: '/deployment', icon: GitMerge },
+                { name: 'Allocation', href: '/capital/allocation', icon: Activity },
+                { name: 'Performance', href: '/capital/performance', icon: TrendingUp },
+            ]
+        },
+        { name: 'Resources', href: '/resources', icon: Users },
+        {
+            name: 'Assets & Portfolio',
+            icon: Box,
+            subItems: [
+                { name: 'Asset Register', href: '/assets', icon: Box },
+                { name: 'Maintenance', href: '/assets/maintenance', icon: Wrench },
+                { name: 'Portfolios', href: '/portfolios', icon: Briefcase },
+                { name: 'Risk Exposure', href: '/portfolios/risk', icon: ShieldAlert },
+            ]
+        },
+        {
+            name: 'Financial Control',
+            href: '/financial-dashboard',
+            icon: DollarSign
+        },
+        {
+            name: 'Partnership',
+            icon: Handshake,
+            subItems: [
+                { name: 'Partners', href: '/partners', icon: Briefcase }, // Partner List
+                { name: 'Agreements', href: '/partnerships/agreements', icon: FileText },
+                { name: 'Chat Hub', href: '/chat', icon: MessageSquare },
+                { name: 'Stakeholders', href: '/stakeholders', icon: Users },
+            ]
+        },
+        {
+            name: 'Administration',
+            icon: Settings,
+            subItems: [
+                { name: 'Reports', href: '/reports', icon: PieChart },
+                { name: 'Settings', href: '/settings', icon: Settings },
+                { name: 'Master Data', href: '/master-data', icon: Database },
+            ]
+        },
     ];
 
-    const adminNav = [
-        { name: 'Master Data', href: '/master-data', icon: Settings },
-    ];
+    const isLinkActive = (href: string) => {
+        if (location.pathname === href) return true;
+
+        // Handle nested paths
+        if (href === '/pools' && location.pathname.startsWith('/pools/mandates')) return false;
+        if (href === '/pools' && location.pathname.startsWith('/deal-flow')) return false;
+        if (href === '/pools' && location.pathname.startsWith('/deployment')) return false;
+        if (href === '/assets' && location.pathname.startsWith('/assets/maintenance')) return false;
+        if (href === '/portfolios' && location.pathname.startsWith('/portfolios/risk')) return false;
+
+        if (location.pathname.startsWith(href)) {
+            const nextChar = location.pathname.charAt(href.length);
+            return !nextChar || nextChar === '/';
+        }
+        return false;
+    };
+
+    const isMenuActive = (item: MenuItem) => {
+        if (item.href) return isLinkActive(item.href);
+        if (item.subItems) {
+            return item.subItems.some(subItem => isLinkActive(subItem.href));
+        }
+        return false;
+    };
 
     return (
         <div className="min-h-screen bg-slate-50 flex">
@@ -49,37 +161,63 @@ const MainLayout: React.FC = () => {
                     </button>
                 </div>
 
-                <nav className="flex-1 px-4 space-y-1">
+                <nav className="flex-1 px-4 space-y-1 pb-4">
                     {navigation.map((item) => (
-                        <Link
-                            key={item.name}
-                            to={item.href}
-                            className={`flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-colors ${location.pathname.startsWith(item.href)
-                                ? 'bg-primary-600 text-white'
-                                : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                                }`}
-                        >
-                            <item.icon size={20} className={`${sidebarOpen ? 'mr-3' : 'mx-auto'}`} />
-                            {sidebarOpen && <span>{item.name}</span>}
-                        </Link>
-                    ))}
-
-                    <div className="pt-8 pb-2">
-                        <p className={`${!sidebarOpen && 'hidden'} px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider`}>Administration</p>
-                    </div>
-
-                    {adminNav.map((item) => (
-                        <Link
-                            key={item.name}
-                            to={item.href}
-                            className={`flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-colors ${location.pathname.startsWith(item.href)
-                                ? 'bg-primary-600 text-white'
-                                : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                                }`}
-                        >
-                            <item.icon size={20} className={`${sidebarOpen ? 'mr-3' : 'mx-auto'}`} />
-                            {sidebarOpen && <span>{item.name}</span>}
-                        </Link>
+                        <div key={item.name}>
+                            {item.href ? (
+                                // Simple link without sub-items
+                                <Link
+                                    to={item.href}
+                                    className={`flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-colors ${isLinkActive(item.href)
+                                        ? 'bg-primary-600 text-white'
+                                        : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                                        }`}
+                                >
+                                    <item.icon size={20} className={`${sidebarOpen ? 'mr-3' : 'mx-auto'}`} />
+                                    {sidebarOpen && <span>{item.name}</span>}
+                                </Link>
+                            ) : (
+                                // Menu with sub-items
+                                <>
+                                    <button
+                                        onClick={() => toggleMenu(item.name)}
+                                        className={`flex items-center w-full px-3 py-2.5 text-sm font-medium rounded-lg transition-colors ${isMenuActive(item)
+                                            ? 'bg-slate-800 text-white'
+                                            : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                                            }`}
+                                    >
+                                        <item.icon size={20} className={`${sidebarOpen ? 'mr-3' : 'mx-auto'}`} />
+                                        {sidebarOpen && (
+                                            <>
+                                                <span className="flex-1 text-left">{item.name}</span>
+                                                {expandedMenus.includes(item.name) ? (
+                                                    <ChevronDown size={16} />
+                                                ) : (
+                                                    <ChevronRight size={16} />
+                                                )}
+                                            </>
+                                        )}
+                                    </button>
+                                    {sidebarOpen && expandedMenus.includes(item.name) && item.subItems && (
+                                        <div className="ml-3 mt-1 space-y-1 border-l-2 border-slate-700 pl-3">
+                                            {item.subItems.map((subItem) => (
+                                                <Link
+                                                    key={subItem.name}
+                                                    to={subItem.href}
+                                                    className={`flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${isLinkActive(subItem.href)
+                                                        ? 'bg-primary-600 text-white'
+                                                        : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                                                        }`}
+                                                >
+                                                    <subItem.icon size={16} className="mr-2" />
+                                                    <span>{subItem.name}</span>
+                                                </Link>
+                                            ))}
+                                        </div>
+                                    )}
+                                </>
+                            )}
+                        </div>
                     ))}
                 </nav>
 
@@ -107,10 +245,7 @@ const MainLayout: React.FC = () => {
                     </div>
 
                     <div className="flex items-center space-x-4">
-                        <button className="p-2 text-slate-500 hover:bg-slate-50 rounded-full relative">
-                            <Bell size={20} />
-                            <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
-                        </button>
+                        <NotificationBell />
                         <div className="h-8 w-px bg-slate-200 mx-2"></div>
                         <div className="flex items-center space-x-3">
                             <div className="text-right">

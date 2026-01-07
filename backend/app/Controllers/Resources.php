@@ -14,15 +14,45 @@ class Resources extends ResourceController
 
     public function index()
     {
-        $resources = $this->model->findAll();
+        $page = $this->request->getVar('page') ?? 1;
+        $limit = $this->request->getVar('limit') ?? 10;
+        $search = $this->request->getVar('search');
+        $sortBy = $this->request->getVar('sort_by') ?? 'last_name';
+        $sortOrder = $this->request->getVar('sort_order') ?? 'ASC';
+
+        $model = $this->model;
+
+        if ($search) {
+            $model->groupStart()
+                ->like('first_name', $search)
+                ->orLike('last_name', $search)
+                ->orLike('email', $search)
+                ->orLike('role', $search)
+                ->groupEnd();
+        }
+
+        $model->orderBy($sortBy, $sortOrder);
         
-        // Get skills for each resource
+        $resources = $model->paginate($limit, 'default', $page);
+        $pager = $model->pager;
+        
+        // Get skills for each resource (efficiently?)
+        // Ideally we eager load, but CI4 Model doesn't support eager loading relations out of the box easily without Entity.
+        // Doing loop for now on paginated subset (max 10-20 items), which is acceptable.
         $skillModel = new ResourceSkillModel();
         foreach ($resources as &$resource) {
             $resource['skills'] = $skillModel->where('resource_id', $resource['id'])->findAll();
         }
         
-        return $this->respond($resources);
+        return $this->respond([
+            'data' => $resources,
+            'pagination' => [
+                'current_page' => (int)$page,
+                'per_page' => (int)$limit,
+                'total_records' => $pager->getTotal('default'),
+                'total_pages' => $pager->getPageCount('default')
+            ]
+        ]);
     }
 
     public function show($id = null)

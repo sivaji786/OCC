@@ -1,13 +1,17 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { Building2, FolderKanban, Award, Users, MapPin, Plus, Search, Edit2, Trash2 } from 'lucide-react';
+import { Building2, FolderKanban, Award, Users, MapPin, Plus, Search, Edit2, Trash2, Target, Wallet } from 'lucide-react';
 import {
     getBusinessUnits, deleteBusinessUnit,
     getProjectTypes, deleteProjectType,
     getSkills, deleteSkill,
     getDepartments, deleteDepartment,
-    getLocations, deleteLocation
+    getLocations, deleteLocation,
+    getSectors, deleteSector,
+    getRiskCategories, deleteRiskCategory,
+    getCurrencies, deleteCurrency,
+    getScoringModels, deleteScoringModel
 } from '../../services/api';
 import { LoadingSpinner, EmptyState, Button, Card } from '../../components/common/index.tsx';
 
@@ -20,12 +24,29 @@ const MasterDataPage: React.FC = () => {
     const tabs = [
         { id: 'business-units', name: 'Business Units', icon: Building2, apiGet: getBusinessUnits, apiDelete: deleteBusinessUnit },
         { id: 'project-types', name: 'Project Types', icon: FolderKanban, apiGet: getProjectTypes, apiDelete: deleteProjectType },
+        { id: 'scoring-models', name: 'Scoring Models', icon: Award, apiGet: getScoringModels, apiDelete: deleteScoringModel },
         { id: 'skills', name: 'Skills', icon: Award, apiGet: getSkills, apiDelete: deleteSkill },
         { id: 'departments', name: 'Departments', icon: Users, apiGet: getDepartments, apiDelete: deleteDepartment },
         { id: 'locations', name: 'Locations', icon: MapPin, apiGet: getLocations, apiDelete: deleteLocation },
+        { id: 'sectors', name: 'Sectors', icon: Target, apiGet: getSectors, apiDelete: deleteSector },
+        { id: 'risk-categories', name: 'Risk Categories', icon: Award, apiGet: getRiskCategories, apiDelete: deleteRiskCategory },
+        { id: 'currencies', name: 'Currencies', icon: Wallet, apiGet: getCurrencies, apiDelete: deleteCurrency },
     ];
 
+    const tabConfig: any = {
+        'business-units': { singular: 'Business Unit', columns: ['Code', 'Name', 'Status'] },
+        'project-types': { singular: 'Project Type', columns: ['Code', 'Name', 'Status'] },
+        'scoring-models': { singular: 'Scoring Model', columns: ['Name', 'Description', 'Active'] },
+        'skills': { singular: 'Skill', columns: ['Name', 'Category', 'Status'] },
+        'departments': { singular: 'Department', columns: ['Code', 'Name', 'Manager', 'Status'] },
+        'locations': { singular: 'Location', columns: ['Name', 'City', 'Country', 'Status'] },
+        'sectors': { singular: 'Sector', columns: ['Name'] },
+        'risk-categories': { singular: 'Risk Category', columns: ['Name'] },
+        'currencies': { singular: 'Currency', columns: ['Code', 'Symbol'] },
+    };
+
     const currentTab = tabs.find(t => t.id === activeTab)!;
+    const config = tabConfig[activeTab];
 
     const { data: items = [], isLoading } = useQuery({
         queryKey: [activeTab],
@@ -71,7 +92,7 @@ const MasterDataPage: React.FC = () => {
 
             {/* Tabs */}
             <div className="border-b border-slate-200">
-                <nav className="flex space-x-8">
+                <nav className="flex space-x-8 overflow-x-auto">
                     {tabs.map((tab) => (
                         <button
                             key={tab.id}
@@ -79,7 +100,7 @@ const MasterDataPage: React.FC = () => {
                                 setActiveTab(tab.id);
                                 setSearchTerm('');
                             }}
-                            className={`py-4 px-1 border-b-2 font-medium text-sm flex items-center space-x-2 transition-all ${activeTab === tab.id
+                            className={`py-4 px-1 border-b-2 font-medium text-sm flex items-center space-x-2 transition-all whitespace-nowrap ${activeTab === tab.id
                                 ? 'border-primary-600 text-primary-600'
                                 : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
                                 }`}
@@ -105,7 +126,7 @@ const MasterDataPage: React.FC = () => {
                         />
                     </div>
                     <Button icon={<Plus size={18} />} onClick={handleAdd}>
-                        Add {currentTab.name.slice(0, -1)}
+                        Add {config.singular}
                     </Button>
                 </div>
             </Card>
@@ -119,45 +140,54 @@ const MasterDataPage: React.FC = () => {
                         <table className="w-full">
                             <thead className="bg-slate-50 border-b border-slate-200">
                                 <tr>
-                                    {(activeTab === 'business-units' || activeTab === 'project-types' || activeTab === 'departments') &&
-                                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase">Code</th>
-                                    }
-                                    <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase">Name</th>
-                                    {activeTab === 'skills' && <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase">Category</th>}
-                                    {activeTab === 'departments' && <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase">Manager</th>}
-                                    {activeTab === 'locations' && <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase">City</th>}
-                                    {activeTab === 'locations' && <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase">Country</th>}
-                                    <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase">Status</th>
+                                    {config.columns.map((col: string) => (
+                                        <th key={col} className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase">
+                                            {col}
+                                        </th>
+                                    ))}
                                     <th className="px-6 py-3 text-right text-xs font-semibold text-slate-600 uppercase">Actions</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-200">
                                 {filteredItems.map((item: any) => (
                                     <tr key={item.id} className="hover:bg-slate-50">
-                                        {(activeTab === 'business-units' || activeTab === 'project-types' || activeTab === 'departments') && (
-                                            <td className="px-6 py-4 text-sm font-medium text-slate-900">{item.code}</td>
-                                        )}
-                                        <td className="px-6 py-4 text-sm text-slate-900">{item.name}</td>
-                                        {activeTab === 'skills' && (
-                                            <td className="px-6 py-4 text-sm text-slate-600">{item.category || '-'}</td>
-                                        )}
-                                        {activeTab === 'departments' && (
-                                            <td className="px-6 py-4 text-sm text-slate-600">{item.manager_name || '-'}</td>
-                                        )}
-                                        {activeTab === 'locations' && (
-                                            <>
-                                                <td className="px-6 py-4 text-sm text-slate-600">{item.city || '-'}</td>
-                                                <td className="px-6 py-4 text-sm text-slate-600">{item.country || '-'}</td>
-                                            </>
-                                        )}
-                                        <td className="px-6 py-4">
-                                            <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded ${item.status === 'Active'
-                                                ? 'bg-green-100 text-green-800'
-                                                : 'bg-gray-100 text-gray-800'
-                                                }`}>
-                                                {item.status}
-                                            </span>
-                                        </td>
+                                        {config.columns.map((col: string) => {
+                                            let content = '-';
+                                            if (col === 'Code') content = item.code;
+                                            else if (col === 'Name') content = item.name;
+                                            else if (col === 'Status') {
+                                                content = (
+                                                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded ${item.status === 'Active'
+                                                        ? 'bg-green-100 text-green-800'
+                                                        : 'bg-gray-100 text-gray-800'
+                                                        }`}>
+                                                        {item.status}
+                                                    </span>
+                                                ) as any;
+                                            }
+                                            else if (col === 'Active') {
+                                                content = (
+                                                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded ${item.active_flag == 1
+                                                        ? 'bg-green-100 text-green-800'
+                                                        : 'bg-red-100 text-red-800'
+                                                        }`}>
+                                                        {item.active_flag == 1 ? 'Yes' : 'No'}
+                                                    </span>
+                                                ) as any;
+                                            }
+                                            else if (col === 'Category') content = item.category;
+                                            else if (col === 'Manager') content = item.manager_name;
+                                            else if (col === 'City') content = item.city;
+                                            else if (col === 'Country') content = item.country;
+                                            else if (col === 'Symbol') content = item.symbol;
+                                            else if (col === 'Description') content = item.description;
+
+                                            return (
+                                                <td key={col} className="px-6 py-4 text-sm text-slate-900">
+                                                    {content}
+                                                </td>
+                                            );
+                                        })}
                                         <td className="px-6 py-4 text-right">
                                             <button
                                                 onClick={() => handleEdit(item.id)}
@@ -183,7 +213,7 @@ const MasterDataPage: React.FC = () => {
                     <EmptyState
                         icon={React.createElement(currentTab.icon, { size: 48 })}
                         title={`No ${currentTab.name.toLowerCase()} found`}
-                        description={searchTerm ? 'Try adjusting your search' : `Add your first ${currentTab.name.toLowerCase().slice(0, -1)}`}
+                        description={searchTerm ? 'Try adjusting your search' : `Add your first ${config.singular.toLowerCase()}`}
                     />
                 </Card>
             )}

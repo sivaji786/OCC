@@ -1,0 +1,11 @@
+{
+    "message": "Login successful",
+    "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJTdHJhdGVnaWMgQ29tbWFuZCBTeXN0ZW0iLCJhdWQiOiJTdHJhdGVnaWMgQ29tbWFuZCBBcHAiLCJzdWIiOiIxIiwiaWF0IjoxNzY3NzcxMjI2LCJleHAiOjE3Njc3NzQ4MjYsImVtYWlsIjoiYWRtaW5AZXhhbXBsZS5jb20iLCJyb2xlX2lkIjoiMSJ9.XPIbVwLGxegpK2kbi1gVBbAhndn5Mr2tm88EdpEuDaY",
+    "user": {
+        "id": "1",
+        "first_name": "System",
+        "last_name": "Admin",
+        "email": "admin@example.com",
+        "role_id": "1"
+    }
+}

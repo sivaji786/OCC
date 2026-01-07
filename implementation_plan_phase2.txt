@@ -37,7 +37,12 @@ Add the "Financial Command & Control" (FMS) module, covering General Ledger, Bud
 - `BudgetGrid`: Edit budgets by period.
 - `CashFlowChart`: Forecast vs Actuals.
 
-## Verification Plan
+- [ ] Implement Server-Side Pagination & Search
+    - [ ] Update `FMS.php` to handle `page`, `limit`, `search`, `sort`
+    - [ ] Update `api.ts` to pass query params
+    - [ ] Update `DataTable.tsx` to support server-side mode
+    - [ ] Refactor `JournalManager` & `COAManager`
+
 ### Automated Tests
 - Test Double-entry bookkeeping logic (Credits = Debits).
 - Test Budget vs Actual variance calculation.

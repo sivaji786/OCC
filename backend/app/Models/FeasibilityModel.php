@@ -12,12 +12,26 @@ class FeasibilityModel extends Model
     protected $returnType       = 'array';
     protected $useSoftDeletes   = false;
     protected $protectFields    = true;
-    protected $allowedFields    = [];
+    protected $allowedFields    = [
+        'opportunity_id',
+        'scope_summary',
+        'technical_analysis',
+        'financial_analysis',
+        'operational_analysis',
+        'risks_summary',
+        'recommendation',
+        'status',
+        'version_number'
+    ];
 
     protected bool $allowEmptyInserts = false;
     protected bool $updateOnlyChanged = true;
 
-    protected array $casts = [];
+    protected array $casts = [
+        'technical_analysis' => 'json',
+        'financial_analysis' => 'json',
+        'operational_analysis' => 'json'
+    ];
     protected array $castHandlers = [];
 
     // Dates

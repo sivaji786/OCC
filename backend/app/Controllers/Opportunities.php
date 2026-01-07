@@ -7,16 +7,50 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 use App\Models\OpportunityModel;
 use CodeIgniter\RESTful\ResourceController;
+use App\Services\NotificationService;
 
 class Opportunities extends ResourceController
 {
     protected $modelName = 'App\Models\OpportunityModel';
     protected $format    = 'json';
+    protected $notificationService;
+
+    public function __construct()
+    {
+        $this->notificationService = new NotificationService();
+    }
 
     public function index()
     {
-        $data = $this->model->findAll();
-        return $this->respond($data);
+        $page = $this->request->getVar('page') ?? 1;
+        $limit = $this->request->getVar('limit') ?? 10;
+        $search = $this->request->getVar('search');
+        $sortBy = $this->request->getVar('sort_by') ?? 'name';
+        $sortOrder = $this->request->getVar('sort_order') ?? 'ASC';
+
+        $model = $this->model;
+
+        if ($search) {
+            $model->groupStart()
+                ->like('name', $search)
+                ->orLike('client_name', $search)
+                ->groupEnd();
+        }
+
+        $model->orderBy($sortBy, $sortOrder);
+
+        $data = $model->paginate($limit, 'default', $page);
+        $pager = $model->pager;
+
+        return $this->respond([
+            'data' => $data,
+            'pagination' => [
+                'current_page' => (int)$page,
+                'per_page' => (int)$limit,
+                'total_records' => $pager->getTotal('default'),
+                'total_pages' => $pager->getPageCount('default')
+            ]
+        ]);
     }
 
     public function show($id = null)
@@ -30,14 +64,14 @@ class Opportunities extends ResourceController
     {
         $data = $this->request->getJSON(true);
         // Set default stage and entered_at if not present
-        if (!isset($data['stage'])) $data['stage'] = 'Prospect';
+        if (!isset($data['current_stage'])) $data['current_stage'] = 'prospect';
         
         if ($id = $this->model->insert($data)) {
             // Log stage history
             $historyModel = new \App\Models\StageHistoryModel();
             $historyModel->insert([
                 'opportunity_id' => $id,
-                'stage_name' => $data['stage'],
+                'stage_name' => $data['current_stage'],
                 'entered_at' => date('Y-m-d H:i:s'),
                 'changed_by' => 1 // TODO: Get from Auth
             ]);
@@ -54,12 +88,12 @@ class Opportunities extends ResourceController
         if (!$opportunity) return $this->failNotFound();
 
         // Check for stage change
-        if (isset($data['stage']) && $data['stage'] !== $opportunity['stage']) {
+        if (isset($data['current_stage']) && $data['current_stage'] !== $opportunity['current_stage']) {
             $historyModel = new \App\Models\StageHistoryModel();
             
             // Close previous stage
             $historyModel->where('opportunity_id', $id)
-                         ->where('stage_name', $opportunity['stage'])
+                         ->where('stage_name', $opportunity['current_stage'])
                          ->where('exited_at', null)
                          ->set(['exited_at' => date('Y-m-d H:i:s')])
                          ->update();
@@ -67,12 +101,37 @@ class Opportunities extends ResourceController
             // Open new stage
             $historyModel->insert([
                 'opportunity_id' => $id,
-                'stage_name' => $data['stage'],
+                'stage_name' => $data['current_stage'],
                 'entered_at' => date('Y-m-d H:i:s'),
-                'changed_by' => 1 // TODO: Get from Auth
+                'changed_by' => $data['user_id'] ?? 1 // Get from Auth session in real implementation
             ]);
-        }
 
+            // Notify Opportunity Owner about Stage Change
+            if (isset($opportunity['owner_id'])) {
+                $this->notificationService->notifyStatusChange(
+                    $opportunity['owner_id'],
+                    'opportunity',
+                    $id,
+                    $opportunity['current_stage'],
+                    $data['current_stage']
+                );
+            }
+
+            // If entering 'Deal Structure' or 'Negotiation', notify Investment Team
+            if (in_array($data['current_stage'], ['deal_structure', 'negotiation'])) {
+                 // Mock Investment Team Lead ID = 2
+                 $this->notificationService->send(
+                     2, 
+                     'info', 
+                     'opportunity', 
+                     'Opportunity Advanced', 
+                     "Opportunity #{$id} has advanced to {$data['current_stage']}",
+                     ['opportunity_id' => $id],
+                     "/pipeline/opportunities/{$id}"
+                 );
+            }
+        }
+        
         if ($this->model->update($id, $data)) {
             return $this->respond($data);
         }
@@ -142,5 +201,39 @@ class Opportunities extends ResourceController
         $historyModel = new \App\Models\StageHistoryModel();
         $data = $historyModel->where('opportunity_id', $id)->orderBy('entered_at', 'ASC')->findAll();
         return $this->respond($data);
+    }
+
+    // Feasibility Methods
+    public function getFeasibility($id = null)
+    {
+        $feasibilityModel = new \App\Models\FeasibilityModel();
+        $data = $feasibilityModel->where('opportunity_id', $id)->first();
+        if (!$data) return $this->respond(null); // Return null if no study exists
+        return $this->respond($data);
+    }
+
+    public function saveFeasibility($id = null)
+    {
+        $feasibilityModel = new \App\Models\FeasibilityModel();
+        $data = $this->request->getJSON(true);
+        $data['opportunity_id'] = $id;
+
+        // Check if exists
+        $existing = $feasibilityModel->where('opportunity_id', $id)->first();
+
+        if ($existing) {
+            $data['id'] = $existing['id'];
+            $data['version_number'] = ($existing['version_number'] ?? 0) + 1;
+            if ($feasibilityModel->save($data)) {
+                 return $this->respond($data);
+            }
+        } else {
+             $data['version_number'] = 1;
+             $data['status'] = 'Draft';
+             if ($feasibilityModel->insert($data)) {
+                 return $this->respondCreated($data);
+             }
+        }
+        return $this->fail($feasibilityModel->errors());
     }
 }

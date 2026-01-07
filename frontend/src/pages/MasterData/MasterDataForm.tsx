@@ -9,7 +9,10 @@ import {
     createSkill, updateSkill, getSkills,
     createDepartment, updateDepartment, getDepartments,
     createLocation, updateLocation, getLocations,
-    createScoringModel, updateScoringModel, getScoringModels
+    createScoringModel, updateScoringModel, getScoringModels,
+    createSector, updateSector, getSectors,
+    createRiskCategory, updateRiskCategory, getRiskCategories,
+    createCurrency, updateCurrency, getCurrencies
 } from '../../services/api';
 
 const entityConfigs: any = {
@@ -84,6 +87,34 @@ const entityConfigs: any = {
             { name: 'country', label: 'Country' },
             { name: 'address', label: 'Address', type: 'textarea' },
             { name: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] }
+        ]
+    },
+    'sectors': {
+        title: 'Sector',
+        apiCreate: createSector,
+        apiUpdate: updateSector,
+        apiGet: getSectors,
+        fields: [
+            { name: 'name', label: 'Name', required: true }
+        ]
+    },
+    'risk-categories': {
+        title: 'Risk Category',
+        apiCreate: createRiskCategory,
+        apiUpdate: updateRiskCategory,
+        apiGet: getRiskCategories,
+        fields: [
+            { name: 'name', label: 'Name', required: true }
+        ]
+    },
+    'currencies': {
+        title: 'Currency',
+        apiCreate: createCurrency,
+        apiUpdate: updateCurrency,
+        apiGet: getCurrencies,
+        fields: [
+            { name: 'code', label: 'Code', required: true },
+            { name: 'symbol', label: 'Symbol' }
         ]
     }
 };

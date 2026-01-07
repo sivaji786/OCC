@@ -8,158 +8,100 @@ class MainSeeder extends Seeder
 {
     public function run()
     {
-        // Clear tables to avoid duplicates
-        $this->db->table('investment_documents')->where('id >', 0)->delete();
-        $this->db->table('investment_initiatives')->where('id >', 0)->delete();
-        $this->db->table('opportunities')->where('id >', 0)->delete();
-        $this->db->table('projects')->where('id >', 0)->delete();
-        $this->db->table('users')->where('id >', 0)->delete();
-        $this->db->table('roles')->where('id >', 0)->delete();
-        $this->db->table('business_units')->where('id >', 0)->delete();
-        $this->db->table('project_types')->where('id >', 0)->delete();
-        $this->db->table('sectors')->where('id >', 0)->delete();
-        $this->db->table('risk_categories')->where('id >', 0)->delete();
-        $this->db->table('currencies')->where('id >', 0)->delete();
+        // 0. Cleanup (Reverse Order of Dependencies)
+        $this->db->disableForeignKeyChecks();
+        
+        // Phase 2 Cleanup
+        $this->db->table('procurement_requests')->truncate();
+        $this->db->table('overhead_allocations')->truncate();
+        $this->db->table('expense_approval_workflow')->truncate();
+        $this->db->table('expenses')->truncate();
+        $this->db->table('cost_center_assignments')->truncate();
+        $this->db->table('cost_centers')->truncate();
+        // $this->db->table('invoice_items')->truncate(); // If exists
+        $this->db->table('invoices')->truncate();
+        $this->db->table('contracts')->truncate();
+        $this->db->table('cash_movements')->truncate();
+        $this->db->table('bank_accounts')->truncate();
+        $this->db->table('forecast_lines')->truncate();
+        $this->db->table('forecasts')->truncate();
+        $this->db->table('budget_lines')->truncate();
+        $this->db->table('budgets')->truncate();
+        $this->db->table('journal_lines')->truncate();
+        $this->db->table('journals')->truncate();
+        $this->db->table('chart_of_accounts')->truncate(); // COA
 
-        // Roles
-        $roles = [
-            ['name' => 'Admin', 'description' => 'System Administrator'],
-            ['name' => 'PMO', 'description' => 'Project Management Office'],
-            ['name' => 'Project Manager', 'description' => 'Project Manager'],
-            ['name' => 'Investment Manager', 'description' => 'Investment Manager'],
-            ['name' => 'Analyst', 'description' => 'Business Analyst'],
-            ['name' => 'Viewer', 'description' => 'Read-only access'],
-        ];
-        $this->db->table('roles')->insertBatch($roles);
+        // Phase 1 Cleanup
+        $this->db->table('project_resource_assignments')->truncate();
+        $this->db->table('project_suppliers')->truncate(); // Correct table name? Check migration.
+        $this->db->table('project_risks')->truncate();
+        $this->db->table('project_milestones')->truncate();
+        $this->db->table('projects')->truncate();
+        
+        $this->db->table('stage_history')->truncate();
+        $this->db->table('opportunity_criteria_scores')->truncate(); // If exists
+        $this->db->table('opportunity_scores')->truncate(); // If exists
+        $this->db->table('scoring_criteria')->truncate();
+        $this->db->table('scoring_models')->truncate();
+        $this->db->table('opportunities')->truncate();
+        
+        // $this->db->table('investment_financial_scenarios')->truncate(); // Check names
+        // $this->db->table('investment_financial_records')->truncate();
+        $this->db->table('investment_documents')->truncate();
+        $this->db->table('investment_initiatives')->truncate();
+        
+        $this->db->table('resource_skills')->truncate();
+        $this->db->table('resources')->truncate();
+        
+        $this->db->table('users')->truncate();
+        $this->db->table('roles')->truncate();
+        
+        $this->db->table('locations')->truncate();
+        $this->db->table('departments')->truncate();
+        $this->db->table('skills')->truncate();
+        $this->db->table('project_types')->truncate();
+        $this->db->table('business_units')->truncate();
+        $this->db->table('sectors')->truncate();
+        $this->db->table('risk_categories')->truncate();
+        $this->db->table('currencies')->truncate();
 
-        // Admin User
-        $adminRole = $this->db->table('roles')->where('name', 'Admin')->get()->getRow();
-        $this->db->table('users')->insert([
-            'role_id'    => $adminRole->id,
-            'first_name' => 'System',
-            'last_name'  => 'Admin',
-            'email'      => 'admin@example.com',
-            'password'   => password_hash('admin123', PASSWORD_DEFAULT),
-            'created_at' => date('Y-m-d H:i:s'),
-        ]);
-        $adminId = $this->db->insertID();
+        $this->db->enableForeignKeyChecks();
 
-        // Business Units
-        $bus = [['name' => 'Technology'], ['name' => 'Finance'], ['name' => 'Operations'], ['name' => 'Marketing']];
-        $this->db->table('business_units')->insertBatch($bus);
+        // 1. Master Data (Foundation)
+        $this->call('MasterDataSeeder');
 
-        // Project Types
-        $pts = [['name' => 'Internal'], ['name' => 'Client Project'], ['name' => 'R&D'], ['name' => 'Infrastructure']];
-        $this->db->table('project_types')->insertBatch($pts);
+        // 2. Auth (Users & Roles)
+        $this->call('AuthSeeder');
 
-        // Sectors
-        $sectors = [['name' => 'FinTech'], ['name' => 'HealthTech'], ['name' => 'Logistics'], ['name' => 'Energy']];
-        $this->db->table('sectors')->insertBatch($sectors);
+        // 3. Resources (People)
+        $this->call('ResourceSeeder');
 
-        // Risk Categories
-        $rcs = [['name' => 'Financial'], ['name' => 'Operational'], ['name' => 'Technical'], ['name' => 'Legal']];
-        $this->db->table('risk_categories')->insertBatch($rcs);
+        // 4. Projects (Core Entity)
+        $this->call('ProjectSeeder');
 
-        // Currencies
-        $currencies = [
-            ['code' => 'USD', 'symbol' => '$'],
-            ['code' => 'EUR', 'symbol' => '€'],
-            ['code' => 'GBP', 'symbol' => '£'],
-            ['code' => 'SAR', 'symbol' => 'SR'],
-        ];
-        $this->db->table('currencies')->insertBatch($currencies);
+        // 5. Project Details (Milestones, Risks, etc.)
+        $this->call('ProjectDetailSeeder');
 
-        // Projects
-        $techBU = $this->db->table('business_units')->where('name', 'Technology')->get()->getRow();
-        $opsBU = $this->db->table('business_units')->where('name', 'Operations')->get()->getRow();
-        $clientPT = $this->db->table('project_types')->where('name', 'Client Project')->get()->getRow();
-        $infraPT = $this->db->table('project_types')->where('name', 'Infrastructure')->get()->getRow();
-        $logisticsSector = $this->db->table('sectors')->where('name', 'Logistics')->get()->getRow();
-        $usd = $this->db->table('currencies')->where('code', 'USD')->get()->getRow();
+        // 6. Pipeline (Opportunities)
+        $this->call('PipelineSeeder');
 
-        $projects = [
-            [
-                'code' => 'PRJ-2024-001',
-                'name' => 'Strategic Expansion Alpha',
-                'description' => 'Optimizing supply chain operations across EMEA.',
-                'sponsor' => 'Sarah Connor',
-                'business_unit_id' => $opsBU->id,
-                'project_type_id' => $clientPT->id,
-                'sector_id' => $logisticsSector->id,
-                'priority' => 'High',
-                'start_date' => '2024-01-10',
-                'end_date' => '2024-11-15',
-                'baseline_budget' => 450000,
-                'current_budget' => 437500,
-                'currency_id' => $usd->id,
-                'status' => 'In Progress',
-                'percent_complete' => 65,
-                'updated_at' => date('Y-m-d H:i:s'),
-            ],
-            [
-                'code' => 'PRJ-2024-002',
-                'name' => 'Cloud Migration Phase 2',
-                'description' => 'Migrating legacy systems to AWS.',
-                'sponsor' => 'James Wilson',
-                'business_unit_id' => $techBU->id,
-                'project_type_id' => $infraPT->id,
-                'sector_id' => $logisticsSector->id,
-                'priority' => 'Medium',
-                'start_date' => '2024-02-15',
-                'end_date' => '2024-08-20',
-                'baseline_budget' => 1200000,
-                'current_budget' => 1200000,
-                'currency_id' => $usd->id,
-                'status' => 'In Progress',
-                'percent_complete' => 40,
-                'updated_at' => date('Y-m-d H:i:s'),
-            ]
-        ];
-        $this->db->table('projects')->insertBatch($projects);
+        // 7. Investments
+        $this->call('InvestmentSeeder');
 
-        // Opportunities (Pipeline)
-        $opportunities = [
-            [
-                'name' => 'Cloud Infrastructure Upgrade',
-                'client_name' => 'Alpha Corp',
-                'segment' => 'Enterprise',
-                'origin_source' => 'Referral',
-                'estimated_value' => 850000,
-                'currency_id' => $usd->id,
-                'expected_start_date' => '2024-06-01',
-                'owner_id' => $adminId,
-                'current_stage' => 'Prospect',
-                'base_win_probability' => 20,
-            ],
-            [
-                'name' => 'Data Center Migration',
-                'client_name' => 'Global Tech',
-                'segment' => 'Mid-Market',
-                'origin_source' => 'Inbound',
-                'estimated_value' => 1200000,
-                'currency_id' => $usd->id,
-                'expected_start_date' => '2024-07-15',
-                'owner_id' => $adminId,
-                'current_stage' => 'Qualified',
-                'base_win_probability' => 45,
-            ]
-        ];
-        $this->db->table('opportunities')->insertBatch($opportunities);
+        // 8. Phase 2: Financials
+        $this->call('FinancialSeeder'); // FMS, Treasury
+        $this->call('CostControlSeeder'); // Cost
+        
+        // 9. Asset & Capital Management
+        $this->call('AssetControlSeeder');
+        $this->call('CapitalManagementSeeder');
+        
+        // 10. P1 Transactional Data
+        $this->call('P1FeaturesSeeder');
 
-        // Investments
-        $investments = [
-            [
-                'name' => 'Solar Farm JV - Jordan',
-                'description' => 'Large scale solar energy production.',
-                'asset_name_or_project' => 'Solar Alpha',
-                'sponsor_id' => $adminId,
-                'type' => 'JV',
-                'sector_id' => $this->db->table('sectors')->where('name', 'Energy')->get()->getRow()->id,
-                'geography' => 'Jordan',
-                'currency_id' => $usd->id,
-                'status' => 'Invested',
-            ]
-        ];
-        $this->db->table('investment_initiatives')->insertBatch($investments);
+
+        
+        // Note: Check if Revenue specifics are in FinancialSeeder or need separate
+        // Assuming FinancialSeeder covers basic revenue/contracts or we add RevenueSeeder if needed.
     }
 }

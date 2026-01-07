@@ -22,7 +22,7 @@ const StageHistoryTab: React.FC<StageHistoryTabProps> = ({ opportunityId }) => {
         <div className="space-y-6">
             <h3 className="text-lg font-bold text-slate-900">Stage History</h3>
 
-            {history.length === 0 ? (
+            {!Array.isArray(history) || history.length === 0 ? (
                 <div className="bg-slate-50 rounded-xl border border-slate-200 p-8 text-center text-slate-500">
                     <History size={48} className="mx-auto text-slate-300 mb-4" />
                     <p>No history available.</p>

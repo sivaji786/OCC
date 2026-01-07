@@ -145,7 +145,7 @@ const ScoringTab: React.FC<ScoringTabProps> = ({ opportunityId }) => {
             ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <div className="lg:col-span-2 space-y-4">
-                        {pastScores.length === 0 ? (
+                        {!Array.isArray(pastScores) || pastScores.length === 0 ? (
                             <div className="bg-slate-50 rounded-xl border border-slate-200 p-8 text-center text-slate-500">
                                 <Target size={48} className="mx-auto text-slate-300 mb-4" />
                                 <p>No evaluations performed yet.</p>

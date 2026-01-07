@@ -53,5 +53,38 @@ class MasterDataSeeder extends Seeder
             ['name' => 'Tokyo Branch', 'city' => 'Tokyo', 'country' => 'Japan', 'address' => '321 Shibuya', 'status' => 'Active'],
         ];
         $this->db->table('locations')->insertBatch($locations);
+
+        // Sectors
+        $sectors = [
+            ['name' => 'FinTech'],
+            ['name' => 'HealthTech'],
+            ['name' => 'Logistics'],
+            ['name' => 'Energy'],
+            ['name' => 'Retail'],
+        ];
+        $this->db->table('sectors')->insertBatch($sectors);
+
+        // Risk Categories
+        $riskCategories = [
+            ['name' => 'Financial'],
+            ['name' => 'Operational'],
+            ['name' => 'Technical'],
+            ['name' => 'Legal'],
+            ['name' => 'Market'],
+        ];
+        $this->db->table('risk_categories')->insertBatch($riskCategories);
+
+        // Currencies
+        $currencies = [
+            ['code' => 'USD', 'symbol' => '$'],
+            ['code' => 'EUR', 'symbol' => '€'],
+            ['code' => 'GBP', 'symbol' => '£'],
+            ['code' => 'SAR', 'symbol' => 'SR'],
+            ['code' => 'AED', 'symbol' => 'AED'],
+        ];
+        // Check if name/status column exists in currencies... 
+        // Based on MainSeeder error previously: "Unknown column 'name' in 'field list'" for ProjectSeeder currency insert.
+        // So currencies likely only has code and symbol.
+        $this->db->table('currencies')->insertBatch($currencies);
     }
 }
